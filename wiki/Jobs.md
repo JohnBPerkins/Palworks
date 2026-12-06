@@ -66,6 +66,9 @@ crop as it does, just as bone meal would: the stronger the Pokémon, the more of
 watered (the `watering_cooldown_seconds` [setting](Configuration)). Watering comes after other work,
 so a worker that can do something else does that first.
 
+Pokémon never trample farmland, so a flier landing on your farm, or anyone jumping down onto it,
+leaves it as it was. Other mobs and players still trample it as usual.
+
 ## Harvest crops
 
 **Who:** Gathering (Grass types and some berry-picking species)
