@@ -16,6 +16,7 @@
     "CobblemonNetworkMixin",
     "ContainerOpenersCounterMixin",
     "DrowsySensorMixin",
+    "FarmBlockMixin",
     "GenericBedrockEntityMixin",
     "LeavesBlockMixin",
     "OmniPathNodeMakerMixin",
