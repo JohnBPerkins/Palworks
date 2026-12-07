@@ -2,6 +2,7 @@ package dev.palworks.gametest;
 
 import static dev.palworks.gametest.Scenes.abs;
 
+import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import dev.palworks.ai.StandMemo;
 import dev.palworks.ai.WorkPositions;
 import dev.palworks.crop.CropAdapter;
@@ -11,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
@@ -448,5 +450,58 @@ public class CropGameTests {
         helper.assertTrue(CropAdapter.isPlantableSurface(level, abs(helper, 2, 0, 2)), "soul sand");
         helper.assertFalse(CropAdapter.isPlantableSurface(level, abs(helper, 3, 0, 3)), "not dirt");
         helper.succeed();
+    }
+
+    // ---- Trampling ----
+
+    /** Farmland three by three round (4, 0, 4), something dropped onto its middle from 5 above. */
+    private static void dropOntoFarmland(GameTestHelper helper, Entity faller) {
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.setBlock(x, 0, z, Blocks.FARMLAND);
+            }
+        }
+        BlockPos from = abs(helper, 4, 6, 4);
+        faller.moveTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, 0.0f, 0.0f);
+        helper.getLevel().addFreshEntity(faller);
+    }
+
+    private static boolean allFarmland(GameTestHelper helper) {
+        for (int x = 3; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                if (!helper.getBlockState(new BlockPos(x, 0, z)).is(Blocks.FARMLAND)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    @GameTest(template = Templates.EMPTY, timeoutTicks = 100)
+    public void aPokemonLandingOnFarmlandDoesntTrampleIt(GameTestHelper helper) {
+        // A flier landing on a farm comes down onto it just the same. Rhydon is big enough to
+        // trample, as any mob that size would from this height
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.GRASS_BLOCK);
+        var rhydon = PokemonProperties.Companion.parse("rhydon").createEntity(helper.getLevel());
+        dropOntoFarmland(helper, rhydon);
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(
+                    rhydon.onGround()
+                            && rhydon.getY() < helper.absolutePos(BlockPos.ZERO).getY() + 2,
+                    "Rhydon should have landed, but it's at " + rhydon.position());
+            helper.assertTrue(allFarmland(helper), "the farmland should all still be farmland");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY, timeoutTicks = 100)
+    public void otherMobsStillTrampleFarmland(GameTestHelper helper) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.GRASS_BLOCK);
+        var cow = EntityType.COW.create(helper.getLevel());
+        dropOntoFarmland(helper, cow);
+        helper.succeedWhen(() -> helper.assertTrue(
+                helper.getBlockState(new BlockPos(4, 0, 4)).is(Blocks.DIRT), "a cow dropped on farmland tramples it"));
     }
 }
