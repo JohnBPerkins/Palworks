@@ -195,8 +195,13 @@ public class HungerGameTests {
     @GameTest(template = Templates.EMPTY)
     public void aTroughTakesOrdinaryFoodButNotBadOrPreciousFood(GameTestHelper helper) {
         TroughBlockEntity trough = trough(helper, TROUGH);
-        for (Item food :
-                List.of(Items.BREAD, Items.CARROT, Items.COOKED_BEEF, Items.SWEET_BERRIES, Items.GOLDEN_CARROT)) {
+        for (Item food : List.of(
+                Items.BREAD,
+                Items.CARROT,
+                Items.COOKED_BEEF,
+                Items.SWEET_BERRIES,
+                Items.GOLDEN_CARROT,
+                Items.CHICKEN)) { // raw chicken's chance of Hunger is let off
             helper.assertTrue(trough.canPlaceItem(0, new ItemStack(food)), food + " goes in");
         }
         for (Item food : List.of(
@@ -205,7 +210,6 @@ public class HungerGameTests {
                 Items.SPIDER_EYE,
                 Items.POISONOUS_POTATO,
                 Items.PUFFERFISH,
-                Items.CHICKEN,
                 // Too good to fill a trough with
                 Items.GOLDEN_APPLE,
                 Items.ENCHANTED_GOLDEN_APPLE,
@@ -674,6 +678,8 @@ public class HungerGameTests {
             helper.assertTrue(handFeed(worker, owner, bread), "it ate the bread");
             helper.assertTrue(pokemon.getCurrentFullness() == 2, "worth 2: " + pokemon.getCurrentFullness());
             helper.assertTrue(bread.getCount() == 9, "one was eaten: " + bread.getCount());
+            helper.assertTrue(handFeed(worker, owner, new ItemStack(Items.CHICKEN)), "raw chicken too");
+            helper.assertTrue(pokemon.getCurrentFullness() == 3, "worth 1: " + pokemon.getCurrentFullness());
 
             // Past what a trough fills it to, up to full, then no more
             for (int i = 0; i < pokemon.getMaxFullness(); i++) {

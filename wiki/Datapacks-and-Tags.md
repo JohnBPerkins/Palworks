@@ -47,7 +47,7 @@ To change a species on one server or world instead, use `/palworks suitability` 
 ## Trough food
 
 Troughs take ordinary food (food that only fills you up) and the items in the
-`palworks:trough_food` item tag: by default Cobblemon's berries and Aprijuices. They never take the
+`palworks:trough_food` item tag: by default Cobblemon's berries and Aprijuices, and raw chicken. They never take the
 items in `palworks:not_trough_food`: by default Cobblemon's evolution and held items. Datapacks can
 add to either tag, and set how much feed an item is worth in
 `data/<namespace>/palworks/trough_food/<name>.json` (anything not listed is worth a quarter of the

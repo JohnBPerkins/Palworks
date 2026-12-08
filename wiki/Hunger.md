@@ -51,17 +51,18 @@ Filling them:
 ## What troughs take
 
 - **Cobblemon's berries and Aprijuices**, a point each.
+- **Raw chicken**, a point, even though it can give you Hunger.
 - **Ordinary food**: anything you can eat that only fills you up, such as bread, carrots, potatoes,
   apples, melon slices or cooked meat and fish. It's worth a quarter of the hunger it fills on your
   own bar, rounded up: a point for a carrot or an apple, 2 for bread or a steak.
 - **Not** food that does anything else when eaten: rotten flesh, spider eyes, poisonous potatoes,
-  pufferfish, raw chicken, golden apples.
+  pufferfish, golden apples.
 - **Not** food that leaves a bowl or bottle (stews, honey), nor Cobblemon food that's for evolving
   or holding (its Sweets, its apples, Medicinal Leeks).
 
 ## Feeding by hand
 
-**Right-click your worker with ordinary food** (the kind troughs take) to feed it, up to full. Like
+**Right-click your worker with food troughs take** (ordinary food or raw chicken) to feed it, up to full. Like
 a trough it only fills it up. It has to be working: with its work off, its hunger is Cobblemon's.
 
 Cobblemon's own items keep Cobblemon's rules. A berry is only taken when its effect would do
@@ -71,7 +72,7 @@ more friendship. Flavour berries such as Razz and Pinap can't be fed by hand at 
 ## Datapacks
 
 Troughs also take the items in the `palworks:trough_food` item tag (by default Cobblemon's berries
-and Aprijuices), and never the items in `palworks:not_trough_food` (by default Cobblemon's
+and Aprijuices, and raw chicken), and never the items in `palworks:not_trough_food` (by default Cobblemon's
 evolution and held items). Datapacks can add to either tag, and set how much feed an item is worth
 in `data/<namespace>/palworks/trough_food/<name>.json` (anything not listed is worth what's above):
 

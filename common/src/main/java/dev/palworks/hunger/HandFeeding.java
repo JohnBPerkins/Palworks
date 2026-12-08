@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.api.item.PokemonSelectingItem;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.palworks.worker.WorkerStateManager;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -18,13 +19,14 @@ public final class HandFeeding {
     private HandFeeding() {}
 
     /**
-     * Whether a worker can be hand-fed this: ordinary food a trough takes
-     * ({@link TroughFood#isOrdinaryFood}), but not one of Cobblemon's items it uses on a Pokémon
-     * itself (its regional foods, which cure a status): those are left to Cobblemon.
+     * Whether a worker can be hand-fed this: food (something a player eats) that a trough takes,
+     * ordinary food or food the trough food tag adds (raw chicken), but not one of Cobblemon's items
+     * it uses on a Pokémon itself (its regional foods, which cure a status): those are left to
+     * Cobblemon. Its berries and Aprijuices aren't food to a player, so they're Cobblemon's too.
      */
     public static boolean isHandFood(ItemStack stack) {
         return TroughFood.accepts(stack)
-                && TroughFood.isOrdinaryFood(stack)
+                && stack.has(DataComponents.FOOD)
                 && !(stack.getItem() instanceof PokemonSelectingItem);
     }
 

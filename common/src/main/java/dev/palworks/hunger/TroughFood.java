@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  * <ul>
  *   <li>A trough takes ordinary food ({@link #isOrdinaryFood}: bread, carrots, cooked fish...) and
  *       the items of the item tag {@code palworks:trough_food}: by default Cobblemon's berries and
- *       Aprijuices. Mochi is left out: it's for EV training, and a trough would waste it. Nothing in
+ *       Aprijuices, and raw chicken (whose chance of Hunger rules it out as ordinary food). Mochi is left out: it's for EV training, and a trough would waste it. Nothing in
  *       the item tag {@code palworks:not_trough_food} goes in, food or not: by default Cobblemon's
  *       evolution items (its Sweets and apples are food) and held items (its Medicinal Leek). Tags
  *       reach the client, so it agrees with the server.</li>
@@ -91,7 +91,7 @@ public final class TroughFood {
     /**
      * Whether this is ordinary food: something a player can eat that only fills them. Food that
      * does anything else when eaten is left out: the bad (rotten flesh, spider eyes, poisonous
-     * potatoes, pufferfish, raw chicken) and the precious (golden apples), which a transporter would
+     * potatoes, pufferfish; raw chicken too, but the trough food tag lets it back in) and the precious (golden apples), which a transporter would
      * otherwise fetch from a chest to fill a trough. So is food that leaves a bowl or bottle
      * behind (stews, honey): a trough has nowhere to put it.
      */
