@@ -7,7 +7,7 @@ settings that aren't per-Pokémon:
 
 ```json
 {
-  "party_work_on_by_default": false,
+  "party_work_on_by_default": true,
   "pasture_work_on_by_default": true,
   "work_range_horizontal": 32,
   "work_range_vertical": 32,
@@ -39,9 +39,8 @@ settings that aren't per-Pokémon:
 ```
 
 - **`party_work_on_by_default`**, **`pasture_work_on_by_default`**: whether a Pokémon's work
-  starts switched on in your party, and in a pasture. By default it's off in the party (you switch
-  each one on from its interact wheel) and on in a pasture, so a pastured Pokémon with a work skill
-  goes straight to work. Each Pokémon has a switch for each place (see
+  starts switched on in your party, and in a pasture. By default it's on in both, so a Pokémon with
+  a work skill goes straight to work (you switch one off from its interact wheel). Each Pokémon has a switch for each place (see
   [Workers](Workers#switching-work-on-and-off)); these set them for Pokémon Palworks hasn't seen
   yet, so changing them doesn't switch any others.
 - **`work_range_horizontal`** (8 to 64): how many blocks out each way a worker looks for and takes
