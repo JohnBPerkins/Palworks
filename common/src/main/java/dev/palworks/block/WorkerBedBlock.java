@@ -24,13 +24,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A worker bed, where a pastured worker sleeps (see dev.palworks.sleep.Sleep): a nest, a soft
- * rim round a cushion on a thin wooden base, one worker to a bed (models from
- * common/src/main/make_bed_models.py). Two {@link Tier}s, straw and the nicer wool (in every
- * colour), which sleep the same for now. Three sizes, square: 1 block, 2 by 2 and 3 by 3, for
- * Pokémon up to as wide as that (see dev.palworks.sleep.Beds). A bigger one is placed whole, like a
- * vanilla bed, out from where it's placed, forward and to the right; each of its blocks knows where
- * it is in it ({@link #PART_X}, {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
+ * A worker bed, where a pastured worker sleeps (see dev.palworks.sleep.Sleep): a nest, a soft rim
+ * round a cushion, one worker to a bed (models from common/src/main/make_bed_models.py). Two {@link
+ * Tier}s, straw and the nicer wool (in every colour), which sleep the same for now. Three sizes,
+ * square: 1 block, 2 by 2 and 3 by 3, for Pokémon up to as wide as that (see
+ * dev.palworks.sleep.Beds). A bigger one is placed whole, like a vanilla bed, out from where it's
+ * placed, forward and to the right; each of its blocks knows where it is in it ({@link #PART_X},
+ * {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
  *
  * <p>It's solid a quarter of a block up, to the top of its cushion, as a slab is: a worker steps up
  * onto it and lies down on top, in the middle of the bed. The rim is only drawn.

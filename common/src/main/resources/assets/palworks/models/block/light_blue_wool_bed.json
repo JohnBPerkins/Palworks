@@ -3,7 +3,6 @@
   "textures": {
     "side": "minecraft:block/light_blue_wool",
     "top": "minecraft:block/light_blue_wool",
-    "inner": "minecraft:block/white_wool",
-    "base": "minecraft:block/spruce_planks"
+    "inner": "minecraft:block/white_wool"
   }
 }

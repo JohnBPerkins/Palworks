@@ -1,5 +1,5 @@
 """Writes the worker beds' models and blockstates (assets/palworks): a nest, a soft rim of the
-bed's own stuff round a lower cushion, on a thin wooden base.
+bed's own stuff round a lower cushion.
 
 A bed is 1, 2 by 2 or 3 by 3 blocks. Each block of it is drawn by one of a few part models, by
 where it is in the bed: the whole of a 1-block bed; a corner (both bigger sizes); an edge and the
@@ -10,7 +10,6 @@ The shapes are in templates; each bed's own models only name its textures:
     side    the rim's sides           (wool beds: the colour's wool; straw: hay bale side)
     top     the rim's top             (wool: the colour's wool; straw: hay bale top)
     inner   the cushion in the middle (wool: white wool; straw: hay bale top)
-    base    the wooden base           (spruce planks)
 
 Its item is the whole bed shrunk into one block, drawn bigger in the inventory the bigger the bed.
 
@@ -32,7 +31,6 @@ MAX_SIZE = 3  # WorkerBedBlock.MAX_SIZE: part_x and part_z go to this, less one
 # Rim width and height (pixels), by bed size
 RIM = {1: (3, 7), 2: (4, 8), 3: (5, 9)}
 CUSHION_TOP = 4  # WorkerBedBlock.HEIGHT: where a sleeper lies
-BASE_TOP = 1
 
 # How big the item is drawn in a slot (a full block is 0.625), and how far it's raised to sit in
 # the middle of it
@@ -55,39 +53,35 @@ def nest(size, outer, block=16):
     x_lo, x_hi = (w if edge["west"] else 0), (block - w if edge["east"] else block)
     z_lo, z_hi = (w if edge["north"] else 0), (block - w if edge["south"] else block)
 
-    def outer_faces(*sides):
-        return {s: "base" for s in sides if edge[s]}
-
-    els = [box((0, 0, 0), (block, BASE_TOP, block),
-               {"down": "base", **outer_faces(*SIDES)})]
+    els = []
     # The rim: the north and south runs take the corners, the west and east ones fit between
     if edge["north"]:
-        els.append(box((0, BASE_TOP, 0), (block, h, w),
-                       {"up": "top", "north": "side", "south": "side",
+        els.append(box((0, 0, 0), (block, h, w),
+                       {"up": "top", "down": "side", "north": "side", "south": "side",
                         **{s: "side" for s in ("west", "east") if edge[s]}}))
     if edge["south"]:
-        els.append(box((0, BASE_TOP, block - w), (block, h, block),
-                       {"up": "top", "south": "side", "north": "side",
+        els.append(box((0, 0, block - w), (block, h, block),
+                       {"up": "top", "down": "side", "south": "side", "north": "side",
                         **{s: "side" for s in ("west", "east") if edge[s]}}))
     if edge["west"]:
-        els.append(box((0, BASE_TOP, z_lo), (w, h, z_hi), {"up": "top", "west": "side", "east": "side"}))
+        els.append(box((0, 0, z_lo), (w, h, z_hi), {"up": "top", "down": "side", "west": "side", "east": "side"}))
     if edge["east"]:
-        els.append(box((block - w, BASE_TOP, z_lo), (block, h, z_hi), {"up": "top", "east": "side", "west": "side"}))
+        els.append(box((block - w, 0, z_lo), (block, h, z_hi), {"up": "top", "down": "side", "east": "side", "west": "side"}))
     # A step a pixel lower inside the rim, to round it off
     lz_lo = z_lo + 1 if edge["north"] else 0
     lz_hi = z_hi - 1 if edge["south"] else block
     if edge["north"]:
-        els.append(box((x_lo, BASE_TOP, w), (x_hi, h - 1, w + 1), {"up": "top", "south": "side"}))
+        els.append(box((x_lo, 0, w), (x_hi, h - 1, w + 1), {"up": "top", "down": "side", "south": "side"}))
     if edge["south"]:
-        els.append(box((x_lo, BASE_TOP, block - w - 1), (x_hi, h - 1, block - w), {"up": "top", "north": "side"}))
+        els.append(box((x_lo, 0, block - w - 1), (x_hi, h - 1, block - w), {"up": "top", "down": "side", "north": "side"}))
     if edge["west"]:
-        els.append(box((w, BASE_TOP, lz_lo), (w + 1, h - 1, lz_hi), {"up": "top", "east": "side"}))
+        els.append(box((w, 0, lz_lo), (w + 1, h - 1, lz_hi), {"up": "top", "down": "side", "east": "side"}))
     if edge["east"]:
-        els.append(box((block - w - 1, BASE_TOP, lz_lo), (block - w, h - 1, lz_hi), {"up": "top", "west": "side"}))
+        els.append(box((block - w - 1, 0, lz_lo), (block - w, h - 1, lz_hi), {"up": "top", "down": "side", "west": "side"}))
     # The cushion, inside the step
     cx_lo = x_lo + 1 if edge["west"] else 0
     cx_hi = x_hi - 1 if edge["east"] else block
-    els.append(box((cx_lo, BASE_TOP, lz_lo), (cx_hi, CUSHION_TOP, lz_hi), {"up": "inner"}))
+    els.append(box((cx_lo, 0, lz_lo), (cx_hi, CUSHION_TOP, lz_hi), {"up": "inner", "down": "inner"}))
     return els
 
 
@@ -152,11 +146,10 @@ def write_templates(shape, write=write):
 def beds():
     """Every bed's name (without its size) and textures."""
     yield "straw", {"side": "minecraft:block/hay_block_side", "top": "minecraft:block/hay_block_top",
-                    "inner": "minecraft:block/hay_block_top", "base": "minecraft:block/spruce_planks"}
+                    "inner": "minecraft:block/hay_block_top"}
     for c in COLOURS:
         wool = f"minecraft:block/{c}_wool"
-        yield f"{c}_wool", {"side": wool, "top": wool, "inner": "minecraft:block/white_wool",
-                            "base": "minecraft:block/spruce_planks"}
+        yield f"{c}_wool", {"side": wool, "top": wool, "inner": "minecraft:block/white_wool"}
 
 
 def main():

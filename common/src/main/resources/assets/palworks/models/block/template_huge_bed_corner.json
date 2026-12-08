@@ -12,38 +12,18 @@
       ],
       "to": [
         16,
-        1,
-        16
+        9,
+        5
       ],
       "faces": {
+        "up": {
+          "texture": "#top"
+        },
         "down": {
-          "texture": "#base",
+          "texture": "#side",
           "cullface": "down"
         },
         "north": {
-          "texture": "#base"
-        },
-        "west": {
-          "texture": "#base"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        1,
-        0
-      ],
-      "to": [
-        16,
-        9,
-        5
-      ],
-      "faces": {
-        "up": {
-          "texture": "#top"
-        },
-        "north": {
           "texture": "#side"
         },
         "south": {
@@ -57,7 +37,7 @@
     {
       "from": [
         0,
-        1,
+        0,
         5
       ],
       "to": [
@@ -68,6 +48,10 @@
       "faces": {
         "up": {
           "texture": "#top"
+        },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
         },
         "west": {
           "texture": "#side"
@@ -80,7 +64,7 @@
     {
       "from": [
         5,
-        1,
+        0,
         5
       ],
       "to": [
@@ -92,6 +76,10 @@
         "up": {
           "texture": "#top"
         },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
+        },
         "south": {
           "texture": "#side"
         }
@@ -100,7 +88,7 @@
     {
       "from": [
         5,
-        1,
+        0,
         6
       ],
       "to": [
@@ -112,6 +100,10 @@
         "up": {
           "texture": "#top"
         },
+        "down": {
+          "texture": "#side",
+          "cullface": "down"
+        },
         "east": {
           "texture": "#side"
         }
@@ -120,7 +112,7 @@
     {
       "from": [
         6,
-        1,
+        0,
         6
       ],
       "to": [
@@ -131,6 +123,10 @@
       "faces": {
         "up": {
           "texture": "#inner"
+        },
+        "down": {
+          "texture": "#inner",
+          "cullface": "down"
         }
       }
     }
