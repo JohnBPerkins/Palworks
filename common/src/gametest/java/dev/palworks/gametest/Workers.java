@@ -154,8 +154,8 @@ public final class Workers {
 
     /**
      * Switch a Pokémon's work on where it is (party or PC), as its owner does from the interact
-     * wheel: a new one's starts off in a party (party_work_on_by_default), and a test shouldn't
-     * depend on the defaults. One with no work skill is left without a worker state, as in game.
+     * wheel: a test shouldn't depend on the config's party_work_on_by_default and
+     * pasture_work_on_by_default. One with no work skill is left without a worker state, as in game.
      */
     private static void switchWorkOn(Pokemon pokemon) {
         if (WorkerEligibility.canWork(pokemon)) {

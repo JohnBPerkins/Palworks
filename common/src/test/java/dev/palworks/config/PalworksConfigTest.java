@@ -49,13 +49,13 @@ class PalworksConfigTest {
     }
 
     @Test
-    void workStartsOffInThePartyAndOnInAPastureUnlessTheFileSaysOtherwise() {
+    void workStartsOnInThePartyAndInAPastureUnlessTheFileSaysOtherwise() {
         List<String> warnings = new ArrayList<>();
-        assertFalse(PalworksConfig.DEFAULTS.workOnByDefault(true));
+        assertTrue(PalworksConfig.DEFAULTS.workOnByDefault(true));
         assertTrue(PalworksConfig.DEFAULTS.workOnByDefault(false));
-        PalworksConfig swapped =
-                parse("{\"party_work_on_by_default\": true, \"pasture_work_on_by_default\": false}", warnings);
-        assertEquals(PalworksConfig.DEFAULTS.withWorkOnByDefault(true, false), swapped);
+        PalworksConfig off =
+                parse("{\"party_work_on_by_default\": false, \"pasture_work_on_by_default\": false}", warnings);
+        assertEquals(PalworksConfig.DEFAULTS.withWorkOnByDefault(false, false), off);
         assertEquals(List.of(), warnings);
     }
 

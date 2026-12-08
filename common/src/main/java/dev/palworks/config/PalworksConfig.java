@@ -61,7 +61,7 @@ public record PalworksConfig(
         SleepConfig sleep,
         MoodConfig mood) {
     public static final PalworksConfig DEFAULTS = new PalworksConfig(
-            false, true, 32, 32, 24, 3.0, 0.1, 60, HungerConfig.DEFAULTS, SleepConfig.DEFAULTS, MoodConfig.DEFAULTS);
+            true, true, 32, 32, 24, 3.0, 0.1, 60, HungerConfig.DEFAULTS, SleepConfig.DEFAULTS, MoodConfig.DEFAULTS);
 
     /** These settings, with the default for the rest. */
     public PalworksConfig(
