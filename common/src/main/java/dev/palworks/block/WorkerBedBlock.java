@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +34,8 @@ import org.jetbrains.annotations.Nullable;
  * {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
  *
  * <p>It's solid a quarter of a block up, to the top of its cushion, as a slab is: a worker steps up
- * onto it and lies down on top, in the middle of the bed. The rim is only drawn.
+ * onto it and lies down on top, in the middle of the bed. The rim round it is picked by, but isn't
+ * solid: a Pokémon as wide as the bed lies in it, over the rim.
  */
 public class WorkerBedBlock extends Block {
     /**
@@ -75,17 +77,57 @@ public class WorkerBedBlock extends Block {
     /** How high a bed is, which a worker lying on it is lifted by: the top of its cushion. */
     public static final double HEIGHT = 4 / 16.0;
 
-    // What it's picked by and collides as: up to the top of the cushion
+    // What it collides as: up to the top of the cushion
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, HEIGHT * 16, 16);
 
     private final Tier tier;
     private final int size;
+
+    // What each of its blocks is picked by, by PART_X then PART_Z: the cushion, and the rim on the
+    // bed's edges
+    private final VoxelShape[][] outlines = new VoxelShape[MAX_SIZE][MAX_SIZE];
 
     public WorkerBedBlock(Tier tier, int size, Properties properties) {
         super(properties);
         this.tier = tier;
         this.size = size;
         registerDefaultState(stateDefinition.any().setValue(PART_X, 0).setValue(PART_Z, 0));
+        for (int x = 0; x < MAX_SIZE; x++) {
+            for (int z = 0; z < MAX_SIZE; z++) {
+                outlines[x][z] = outline(x, z);
+            }
+        }
+    }
+
+    /** How wide a bed's rim is, in pixels: as make_bed_models.py draws it. */
+    static int rimWidth(int size) {
+        return size + 2;
+    }
+
+    /** How high a bed's rim is, in pixels: as make_bed_models.py draws it. */
+    static int rimHeight(int size) {
+        return size + 6;
+    }
+
+    /** The block at ({@code x}, {@code z}) in the bed: its cushion, and the rim on the bed's sides. */
+    private VoxelShape outline(int x, int z) {
+        int width = rimWidth(size);
+        int height = rimHeight(size);
+        int last = size - 1;
+        VoxelShape shape = SHAPE;
+        if (z == 0) {
+            shape = Shapes.or(shape, Block.box(0, 0, 0, 16, height, width));
+        }
+        if (z == last) {
+            shape = Shapes.or(shape, Block.box(0, 0, 16 - width, 16, height, 16));
+        }
+        if (x == 0) {
+            shape = Shapes.or(shape, Block.box(0, 0, 0, width, height, 16));
+        }
+        if (x == last) {
+            shape = Shapes.or(shape, Block.box(16 - width, 0, 0, 16, height, 16));
+        }
+        return shape;
     }
 
     @Override
@@ -110,6 +152,12 @@ public class WorkerBedBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return outlines[state.getValue(PART_X)][state.getValue(PART_Z)];
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 

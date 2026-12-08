@@ -36,6 +36,25 @@ class TroughFilesTest {
         }
     }
 
+    /** A bed's rim is picked by where it's drawn: its shape and its models are the same size. */
+    @Test
+    void aBedsRimIsTheSizeItsModelsDrawIt() throws IOException {
+        String[] corners = {"template_bed", "template_large_bed_corner", "template_huge_bed_corner"};
+        for (int size = 1; size <= WorkerBedBlock.MAX_SIZE; size++) {
+            JsonObject model = JsonParser.parseString(Files.readString(
+                            RESOURCES.resolve("assets/palworks/models/block/" + corners[size - 1] + ".json")))
+                    .getAsJsonObject();
+            String north = "[16," + WorkerBedBlock.rimHeight(size) + "," + WorkerBedBlock.rimWidth(size) + "]";
+            boolean found = false;
+            for (var element : model.getAsJsonArray("elements")) {
+                JsonObject box = element.getAsJsonObject();
+                found |= "[0,0,0]".equals(box.get("from").toString())
+                        && box.get("to").toString().equals(north);
+            }
+            assertTrue(found, corners[size - 1] + " has no north rim " + north);
+        }
+    }
+
     @Test
     void everyWoodHasItsFiles() throws IOException {
         JsonObject lang = JsonParser.parseString(Files.readString(RESOURCES.resolve("assets/palworks/lang/en_us.json")))

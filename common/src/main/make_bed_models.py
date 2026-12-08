@@ -28,7 +28,8 @@ COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink",
 PREFIX = {1: "", 2: "large_", 3: "huge_"}
 MAX_SIZE = 3  # WorkerBedBlock.MAX_SIZE: part_x and part_z go to this, less one
 
-# Rim width and height (pixels), by bed size
+# Rim width and height (pixels), by bed size: its shape in WorkerBedBlock (rimWidth, rimHeight)
+# has the same, and TroughFilesTest checks they agree
 RIM = {1: (3, 7), 2: (4, 8), 3: (5, 9)}
 CUSHION_TOP = 4  # WorkerBedBlock.HEIGHT: where a sleeper lies
 
