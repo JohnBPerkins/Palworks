@@ -8,7 +8,7 @@ stat of its own.
   made...), and a quarter of its bar over each Minecraft day. With its work off, or back in its
   ball, it's a normal Cobblemon Pokémon again, and Palworks doesn't touch its fullness.
 - **When it's below half full** it walks to the nearest **trough** with feed and eats, a point at
-  a time, until it's half full. The other half is left for you to feed by hand. Eating
+  a time, until it's half full. The other half is left for you to feed by hand (see below). Eating
   from a trough only fills it up; the food's own effects (EVs, friendship, healing) don't happen.
 - **Which troughs:** any within 32 blocks of it, or, for a pastured worker, of its pasture block.
   So a pastured worker that has wandered off for work still goes back to the troughs
@@ -58,6 +58,15 @@ Filling them:
   pufferfish, raw chicken, golden apples.
 - **Not** food that leaves a bowl or bottle (stews, honey), nor Cobblemon food that's for evolving
   or holding (its Sweets, its apples, Medicinal Leeks).
+
+## Feeding by hand
+
+**Right-click your worker with ordinary food** (the kind troughs take) to feed it, up to full. Like
+a trough it only fills it up. It has to be working: with its work off, its hunger is Cobblemon's.
+
+Cobblemon's own items keep Cobblemon's rules. A berry is only taken when its effect would do
+something: an Oran Berry by a Pokémon that's hurt, a Pomeg Berry by one with HP EVs or room for
+more friendship. Flavour berries such as Razz and Pinap can't be fed by hand at all.
 
 ## Datapacks
 
