@@ -30,7 +30,7 @@ MAX_SIZE = 3  # WorkerBedBlock.MAX_SIZE: part_x and part_z go to this, less one
 
 # Rim width and height (pixels), by bed size: its shape in WorkerBedBlock (rimWidth, rimHeight)
 # has the same, and TroughFilesTest checks they agree
-RIM = {1: (3, 7), 2: (4, 8), 3: (5, 9)}
+RIM = {1: (3, 6), 2: (4, 7), 3: (5, 8)}
 CUSHION_TOP = 4  # WorkerBedBlock.HEIGHT: where a sleeper lies
 
 # How big the item is drawn in a slot (a full block is 0.625), and how far it's raised to sit in

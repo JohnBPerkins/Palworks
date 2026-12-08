@@ -107,7 +107,7 @@ public class WorkerBedBlock extends Block {
 
     /** How high a bed's rim is, in pixels: as make_bed_models.py draws it. */
     static int rimHeight(int size) {
-        return size + 6;
+        return size + 5;
     }
 
     /** The block at ({@code x}, {@code z}) in the bed: its cushion, and the rim on the bed's sides. */
