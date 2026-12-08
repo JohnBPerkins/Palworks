@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -34,8 +35,8 @@ import org.jetbrains.annotations.Nullable;
  * {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
  *
  * <p>It's solid a quarter of a block up, to the top of its cushion, as a slab is: a worker steps up
- * onto it and lies down on top, in the middle of the bed. The rim round it is picked by, but isn't
- * solid: a Pokémon as wide as the bed lies in it, over the rim.
+ * onto it and lies down on top, in the middle of the bed. The rim round it is picked by, and a player
+ * bumps into it, but to a Pokémon (and pathing) it isn't there: one as wide as the bed lies over it.
  */
 public class WorkerBedBlock extends Block {
     /**
@@ -158,6 +159,9 @@ public class WorkerBedBlock extends Block {
     @Override
     protected VoxelShape getCollisionShape(
             BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() instanceof Player) {
+            return getShape(state, level, pos, context);
+        }
         return SHAPE;
     }
 
