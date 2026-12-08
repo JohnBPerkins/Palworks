@@ -11,8 +11,8 @@ A Pokémon works when all of these are true:
   in your PC or in their ball aren't in the world.
 - **It has at least one [work skill](Suitabilities)**. One with none is never a
   worker, and Palworks leaves it alone.
-- **Its work is switched on.** In your party it starts off, so you switch it on (below); in a
-  pasture it starts on. The server's [settings](Configuration) can change either.
+- **Its work is switched on.** It starts on, in your party and in a pasture; you can switch it off
+  (below). The server's [settings](Configuration) can change either.
 
 What a worker can do depends on its [work skills](Suitabilities).
 
