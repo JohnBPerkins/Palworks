@@ -173,7 +173,6 @@ public class HungerGameTests {
         TroughBlockEntity trough = trough(helper, TROUGH);
         helper.assertTrue(trough.canPlaceItem(0, berries(1)), "a berry goes in");
         helper.assertFalse(trough.canPlaceItem(0, new ItemStack(Items.DIRT)), "dirt doesn't");
-        helper.assertFalse(trough.canPlaceItem(0, new ItemStack(Items.BREAD)), "nor does bread: Cobblemon food only");
 
         // A hopper above it feeds it the berry, and keeps the dirt
         helper.setBlock(TROUGH.above(), Blocks.HOPPER);
@@ -185,6 +184,45 @@ public class HungerGameTests {
             helper.assertTrue(trough.lastFood().is(oranBerry()), "the berry is what's shown being eaten");
             helper.assertTrue(hopper.getItem(0).is(Items.DIRT), "the dirt stayed in the hopper");
         });
+    }
+
+    private static Item cobblemon(String id) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("cobblemon", id));
+    }
+
+    @GameTest(template = Templates.EMPTY)
+    public void aTroughTakesOrdinaryFoodButNotBadOrPreciousFood(GameTestHelper helper) {
+        TroughBlockEntity trough = trough(helper, TROUGH);
+        for (Item food :
+                List.of(Items.BREAD, Items.CARROT, Items.COOKED_BEEF, Items.SWEET_BERRIES, Items.GOLDEN_CARROT)) {
+            helper.assertTrue(trough.canPlaceItem(0, new ItemStack(food)), food + " goes in");
+        }
+        for (Item food : List.of(
+                // Bad for you
+                Items.ROTTEN_FLESH,
+                Items.SPIDER_EYE,
+                Items.POISONOUS_POTATO,
+                Items.PUFFERFISH,
+                Items.CHICKEN,
+                // Too good to fill a trough with
+                Items.GOLDEN_APPLE,
+                Items.ENCHANTED_GOLDEN_APPLE,
+                // Leaves a bowl or bottle
+                Items.MUSHROOM_STEW,
+                Items.HONEY_BOTTLE,
+                // Cobblemon food that's for evolving or holding
+                cobblemon("strawberry_sweet"),
+                cobblemon("tart_apple"),
+                cobblemon("medicinal_leek"))) {
+            helper.assertFalse(trough.canPlaceItem(0, new ItemStack(food)), food + " doesn't");
+        }
+
+        // Worth a quarter of the hunger it fills, rounded up
+        trough.addFood(new ItemStack(Items.CARROT)); // 3
+        helper.assertTrue(feedIn(trough) == 1, "a carrot is a point: " + feedIn(trough));
+        trough.addFood(new ItemStack(Items.BREAD)); // 5
+        helper.assertTrue(feedIn(trough) == 3, "bread is 2: " + feedIn(trough));
+        helper.succeed();
     }
 
     @GameTest(template = Templates.EMPTY)

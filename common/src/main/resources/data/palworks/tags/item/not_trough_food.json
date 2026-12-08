@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#cobblemon:evolution_items",
+      "required": false
+    },
+    {
+      "id": "#cobblemon:held/is_held_item",
+      "required": false
+    }
+  ]
+}

@@ -14,7 +14,19 @@ public final class HungerMath {
     /** The most units of work one tree counts as, however big: a giant jungle tree doesn't empty a worker. */
     static final int MAX_TREE_UNITS = 5;
 
+    /** The hunger a food fills on a player's bar for each point of fullness it gives a worker. */
+    static final int NUTRITION_PER_FULLNESS = 4;
+
     private HungerMath() {}
+
+    /**
+     * The fullness food that fills {@code nutrition} of a player's hunger bar gives a worker: a
+     * quarter of it, rounded up, so a carrot (3) gives 1, bread (5) and steak (8) give 2. At least
+     * 1, as every berry gives.
+     */
+    public static int foodFullness(int nutrition) {
+        return Math.max(1, (nutrition + NUTRITION_PER_FULLNESS - 1) / NUTRITION_PER_FULLNESS);
+    }
 
     /**
      * The fullness a trough fills a worker up to: {@code fraction} of its max, rounded up, so a
