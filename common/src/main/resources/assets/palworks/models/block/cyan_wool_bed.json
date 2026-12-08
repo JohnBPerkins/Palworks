@@ -1,0 +1,9 @@
+{
+  "parent": "palworks:block/template_bed",
+  "textures": {
+    "side": "minecraft:block/cyan_wool",
+    "top": "minecraft:block/cyan_wool",
+    "inner": "minecraft:block/white_wool",
+    "base": "minecraft:block/spruce_planks"
+  }
+}

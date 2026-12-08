@@ -1,0 +1,9 @@
+{
+  "parent": "palworks:block/template_huge_bed_edge",
+  "textures": {
+    "side": "minecraft:block/black_wool",
+    "top": "minecraft:block/black_wool",
+    "inner": "minecraft:block/white_wool",
+    "base": "minecraft:block/spruce_planks"
+  }
+}

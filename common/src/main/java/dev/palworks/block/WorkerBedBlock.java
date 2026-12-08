@@ -24,15 +24,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A worker bed, where a pastured worker sleeps (see dev.palworks.sleep.Sleep): a low wooden frame
- * round a cushion, one worker to a bed. Two {@link Tier}s, straw and the nicer wool (in every
+ * A worker bed, where a pastured worker sleeps (see dev.palworks.sleep.Sleep): a nest, a soft
+ * rim round a cushion on a thin wooden base, one worker to a bed (models from
+ * common/src/main/make_bed_models.py). Two {@link Tier}s, straw and the nicer wool (in every
  * colour), which sleep the same for now. Three sizes, square: 1 block, 2 by 2 and 3 by 3, for
  * Pokémon up to as wide as that (see dev.palworks.sleep.Beds). A bigger one is placed whole, like a
  * vanilla bed, out from where it's placed, forward and to the right; each of its blocks knows where
  * it is in it ({@link #PART_X}, {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
  *
- * <p>It's solid a quarter of a block up, its frame and cushion, as a slab is: a worker steps up onto
- * it and lies down on top, in the middle of the bed.
+ * <p>It's solid a quarter of a block up, to the top of its cushion, as a slab is: a worker steps up
+ * onto it and lies down on top, in the middle of the bed. The rim is only drawn.
  */
 public class WorkerBedBlock extends Block {
     /**
@@ -71,10 +72,10 @@ public class WorkerBedBlock extends Block {
                     propertiesCodec())
             .apply(instance, WorkerBedBlock::new));
 
-    /** How high a bed is, which a worker lying on it is lifted by: its frame and cushion. */
+    /** How high a bed is, which a worker lying on it is lifted by: the top of its cushion. */
     public static final double HEIGHT = 4 / 16.0;
 
-    // What it looks like, is picked by and collides as: the frame and cushion
+    // What it's picked by and collides as: up to the top of the cushion
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, HEIGHT * 16, 16);
 
     private final Tier tier;

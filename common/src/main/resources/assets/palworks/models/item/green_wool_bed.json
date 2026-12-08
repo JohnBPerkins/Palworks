@@ -1,6 +1,9 @@
 {
   "parent": "palworks:item/template_bed",
   "textures": {
-    "cushion": "minecraft:block/green_wool"
+    "side": "minecraft:block/green_wool",
+    "top": "minecraft:block/green_wool",
+    "inner": "minecraft:block/white_wool",
+    "base": "minecraft:block/spruce_planks"
   }
 }
