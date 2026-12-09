@@ -163,11 +163,7 @@ final class JobAssigner {
             // assignFirstReachable has at whether it's moved since
             refreshUnreachableMemory(worker);
             Pokemon pokemon = workers.pokemon(worker.pokemonUUID);
-            // Why it's left idle is worked out again on every look (see hasWorkOutOfReach below)
             WorkerState held = pokemon == null ? null : WorkerStateManager.get(pokemon);
-            if (held != null) {
-                held.setCantReach(false);
-            }
 
             // Sleep (pastured workers only): one Cobblemon has napping is left to nap; in its bedtime,
             // it's only given a bed (none to be had, and it sleeps where it is: see WorkerAI)
@@ -298,8 +294,6 @@ final class JobAssigner {
                 if (assigned.type() == JobType.GET_SEEDS && pokemon != null) {
                     takeOnSeedRequest(worker, WorkerInventoryManager.getOrCreate(pokemon), assigned.position());
                 }
-            } else if (held != null) {
-                held.setCantReach(hasWorkOutOfReach(worker));
             }
         }
     }
@@ -1246,31 +1240,6 @@ final class JobAssigner {
             net.minecraft.world.item.ItemStack stack = inventory.getItem(i);
             if (!stack.isEmpty() && plantableOnAny(stack.getItem(), openSpots)) {
                 return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether a job in the pool that this worker would do (it has the skills, the spot is in its
-     * range and still wants doing by it) is at a spot it remembers it couldn't reach: what leaves a
-     * worker that's been given nothing idle, rather than there being no work. Seed chests aren't
-     * counted: whether a transporter would fetch from one depends on what it, or a planter, needs
-     * (poolCandidates), and a chest it couldn't reach to deliver to is remembered by its spot too.
-     */
-    private boolean hasWorkOutOfReach(WorkerInfo worker) {
-        if (!recentlyFailedJobs.containsKey(worker.pokemonUUID)) {
-            return false;
-        }
-        for (Collection<JobRecord> group : pool.availableFor(worker.suitabilities)) {
-            for (JobRecord job : group) {
-                if (job.type() != JobType.GET_SEEDS
-                        && canDoJob(worker, job)
-                        && isRecentlyUnreachable(worker, job.position())
-                        && inWorkRange(worker, job.position())
-                        && canWorkerDo(worker, job)) {
-                    return true;
-                }
             }
         }
         return false;

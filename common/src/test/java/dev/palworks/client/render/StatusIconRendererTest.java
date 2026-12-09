@@ -40,12 +40,12 @@ class StatusIconRendererTest {
     }
 
     @Test
-    void aWorkerThatCantReachItsWorkOrDeliverShowsWhichAfterItsMood() {
-        assertEquals(List.of(WorkerStatus.CANT_REACH), StatusIconRenderer.statusesOf(Set.of("palworks-cant_reach")));
+    void aWorkerWithNowhereToDeliverShowsItAfterItsMood() {
         assertEquals(
-                List.of(WorkerStatus.UNHAPPY, WorkerStatus.CANT_REACH, WorkerStatus.CANT_DELIVER),
-                StatusIconRenderer.statusesOf(
-                        Set.of("palworks-cant_deliver", "palworks-cant_reach", "palworks-unhappy")));
+                List.of(WorkerStatus.CANT_DELIVER), StatusIconRenderer.statusesOf(Set.of("palworks-cant_deliver")));
+        assertEquals(
+                List.of(WorkerStatus.UNHAPPY, WorkerStatus.CANT_DELIVER),
+                StatusIconRenderer.statusesOf(Set.of("palworks-cant_deliver", "palworks-unhappy")));
     }
 
     @Test
