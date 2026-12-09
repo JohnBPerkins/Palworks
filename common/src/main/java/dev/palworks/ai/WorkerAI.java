@@ -342,8 +342,14 @@ public class WorkerAI {
         // Arrived once it's in the job's stance (see WorkStance): near its stand tile, or wherever its
         // walk ended. Cobblemon's navigation calls a walk done a little short of the tile, so if it
         // isn't in its stance there, it steps the last bit straight in, and settles where it is if
-        // something stops it.
-        boolean walkEnded = entity.getNavigation().isDone() && state.hasWalkedToJob();
+        // something stops it. Its walk there is over once its navigation isn't taking it there: not
+        // only once its navigation is done. Cobblemon also walks a party Pokémon after its owner
+        // when they're over 5 blocks off, planned again each time they move, and that's no walk to
+        // the job (at work it's stopped every tick, see workAtJob). Taken for one, a worker not
+        // quite on its stand tile counted as still on its way, and its step started over each
+        // time its owner moved: its move began again and again, and the work never got done.
+        boolean walkEnded = state.hasWalkedToJob()
+                && (entity.getNavigation().isDone() || !WorkerNavigator.isHeadingTo(entity, standPos));
         // Where exactly it stands: the middle of its tile, or of the bed it lies in (a 2 by 2 bed's
         // middle is where its four blocks meet)
         Vec3 spot = WorkPositions.standPoint(level, targetPos, jobType, standPos);
@@ -365,6 +371,8 @@ public class WorkerAI {
                 return true;
             }
             state.addStepInTick();
+            // A walk Cobblemon started (see walkEnded) would steer it off somewhere else
+            entity.getNavigation().stop();
             entity.getMoveControl().setWantedPosition(spot.x, standPos.getY(), spot.z, walkSpeed());
             return true;
         }

@@ -74,6 +74,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -868,6 +869,69 @@ public class WorkerGameTests {
         });
         helper.runAfterDelay(
                 201, () -> helper.succeedWhen(() -> assertWheatRow(helper, 0, "harvested once its owner is back")));
+    }
+
+    @GameTest(template = Templates.ARENA, batch = "worker_party_owner_pacing", timeoutTicks = 800)
+    public void aPartyWorkerKeepsWorkingWhileItsOwnerWalksAboutNearby(GameTestHelper helper) {
+        Workers.isolate(helper);
+        // Cobblemon walks a party Pokémon after its owner once they're over 5 blocks off, planning
+        // that walk again each time they move. A worker at its job took that for its own walk there
+        // not being over, so one not quite on its stand tile (a big Blastoise, on a farm 4 wide
+        // with water holes down it, two blocks up: a player's, where this was seen) counted as on
+        // its way there, and its step started over each time its owner moved.
+        Scenes.floor(helper, Blocks.GRASS_BLOCK);
+        for (int x = 5; x <= 8; x++) {
+            for (int z = 2; z <= 12; z++) {
+                helper.setBlock(x, 1, z, Blocks.DIRT);
+                if (x == 6 && z % 3 == 1) {
+                    helper.setBlock(x, 2, z, Blocks.WATER);
+                    continue;
+                }
+                helper.setBlock(
+                        x,
+                        2,
+                        z,
+                        Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));
+                helper.setBlock(x, 3, z, ((CropBlock) Blocks.WHEAT).getStateForAge((x + z) % 3));
+            }
+        }
+        BlockPos start = new BlockPos(7, 3, 12);
+        ServerPlayer owner = Workers.owner(helper, start);
+        PokemonEntity worker = Workers.sendOut(helper, owner, "blastoise level=50", start);
+        // The owner walks back and forth beside the farm, 6 blocks and more from the worker
+        BlockPos[] walk = {new BlockPos(13, 1, 9), new BlockPos(13, 1, 4)};
+        int[] restarts = {0};
+        int[] waterings = {0};
+        int[] lastStepTicks = {0};
+        boolean[] wasWatering = {false};
+        helper.onEachTick(() -> {
+            if (helper.getTick() > 20 && helper.getTick() % 25 == 0) {
+                BlockPos to = helper.absolutePos(walk[(int) (helper.getTick() / 25 % 2)]);
+                owner.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+            }
+            WorkerState state = WorkerStateManager.get(worker.getPokemon());
+            if (state == null) {
+                return;
+            }
+            ReservationId job = state.getCurrentReservation();
+            boolean watering = job != null && job.getJobType() == JobType.WATER_CROPS;
+            if (watering && lastStepTicks[0] > 0 && state.getStepTicks() == 0) {
+                restarts[0]++;
+            }
+            if (wasWatering[0] && !watering) {
+                waterings[0]++;
+            }
+            wasWatering[0] = watering;
+            lastStepTicks[0] = state.getStepTicks();
+        });
+
+        helper.runAfterDelay(700, () -> {
+            helper.assertTrue(
+                    restarts[0] == 0,
+                    "its step started over " + restarts[0] + " times, in " + waterings[0] + " waterings");
+            helper.assertTrue(waterings[0] >= 5, "it watered only " + waterings[0] + " crops");
+            helper.succeed();
+        });
     }
 
     // ---- Nether trees need Lumbering and Nether ----
