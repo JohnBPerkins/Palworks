@@ -23,9 +23,6 @@ public enum WorkerStatus {
      */
     STRIKING,
 
-    /** Idle because every job it would do is somewhere it can't get to (see JobAssigner). */
-    CANT_REACH,
-
     /**
      * Carrying items with nowhere to take them: no chest in reach with room, or none it can get to
      * (see JobAssigner).

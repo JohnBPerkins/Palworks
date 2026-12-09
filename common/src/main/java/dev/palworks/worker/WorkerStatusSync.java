@@ -66,21 +66,16 @@ public final class WorkerStatusSync {
             statuses.add(WorkerStatus.UNHAPPY);
         }
         PokemonEntity entity = pokemon.getEntity();
-        // What its last look for a job found keeping it from work (see JobAssigner), while it's
-        // working: not while its work is off, it's asleep or on strike, which are reasons of their own
+        // Carrying items with nowhere to take them, at its last look for a job (see JobAssigner), while
+        // it's working: not while its work is off, it's asleep or on strike, which are reasons of
+        // their own
         if (state != null
-                && (state.cantReach() || state.cantDeliver())
+                && state.cantDeliver()
                 && WorkerEligibility.works(pokemon, state)
                 && !state.isAsleep()
                 && (entity == null || !Sleep.cobblemonHasItAsleep(entity))
                 && !statuses.contains(WorkerStatus.STRIKING)) {
-            // Not once it has a job, if one came to it since some other way (a pickup offered it)
-            if (state.cantReach() && state.getCurrentReservation() == null) {
-                statuses.add(WorkerStatus.CANT_REACH);
-            }
-            if (state.cantDeliver()) {
-                statuses.add(WorkerStatus.CANT_DELIVER);
-            }
+            statuses.add(WorkerStatus.CANT_DELIVER);
         }
         if (entity != null
                 && !Sleep.hasSleepPose(entity)

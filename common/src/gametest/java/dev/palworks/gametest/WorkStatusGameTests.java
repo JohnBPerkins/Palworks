@@ -30,7 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -217,9 +216,6 @@ public class WorkStatusGameTests {
         });
     }
 
-    // Long enough to take in a retry of the jobs a worker couldn't reach: it forgets them after 600
-    // ticks (JobAssigner.JOB_FAILURE_BLACKLIST_TICKS) and tries again
-    private static final int STEADY_TICKS = 700;
     // How soon an icon goes once what caused it has: a worker idle with nothing to do is looked at
     // every tick or so
     private static final int CLEARS_WITHIN = 40;
@@ -258,45 +254,32 @@ public class WorkStatusGameTests {
         return worker.getAspects().contains(status.aspect());
     }
 
-    @GameTest(template = Templates.EMPTY, batch = "work_status_cant_reach", timeoutTicks = 1200)
-    public void aWorkerThatCantReachItsWorkShowsItSteadilyUntilItsLetOut(GameTestHelper helper) {
+    @GameTest(template = Templates.EMPTY, batch = "work_status_cant_reach", timeoutTicks = 400)
+    public void aWorkerThatCantReachItsWorkShowsNoIcon(GameTestHelper helper) {
+        // Work it can't get to isn't shown over its head: that's any job in its range (a crop
+        // behind a fence, far off), often one its owner doesn't know of, and it does nothing wrong
+        // (it tries again later). The debug overlay shows which spots it couldn't reach.
         PokemonEntity bulbasaur = boxedInAwayFromRipeWheat(helper);
-        long[] shownAt = {-1};
-        long[] openedAt = {-1};
-        long[] clearedAt = {-1};
-        String[] flickered = {null};
+        AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(16);
+        BlockPos wheat = helper.absolutePos(BOXED_WHEAT);
+        String[] shown = {null};
         helper.onEachTick(() -> {
-            long now = helper.getTick();
-            boolean shown = shows(bulbasaur, WorkerStatus.CANT_REACH);
-            if (openedAt[0] < 0) {
-                if (shown && shownAt[0] < 0) {
-                    shownAt[0] = now;
-                } else if (!shown && shownAt[0] >= 0 && flickered[0] == null) {
-                    flickered[0] = "went off at tick " + now + ", " + (now - shownAt[0]) + " after it showed";
+            for (WorkerStatus status : WorkerStatus.values()) {
+                if (shown[0] == null && shows(bulbasaur, status)) {
+                    shown[0] = status + " at tick " + helper.getTick();
                 }
-                if (shownAt[0] >= 0 && now - shownAt[0] >= STEADY_TICKS) {
-                    // A way out, towards the wheat
-                    helper.setBlock(BOXED.east(), Blocks.AIR);
-                    helper.setBlock(BOXED.east().above(), Blocks.AIR);
-                    openedAt[0] = now;
-                }
-            } else if (!shown && clearedAt[0] < 0) {
-                clearedAt[0] = now;
             }
         });
 
         helper.succeedWhen(() -> {
-            helper.assertTrue(shownAt[0] >= 0, "it shows it can't reach the wheat");
-            helper.assertTrue(flickered[0] == null, "and keeps showing it while it can't: " + flickered[0]);
-            helper.assertTrue(openedAt[0] >= 0, "shown for " + STEADY_TICKS + " ticks before it's let out");
-            helper.assertTrue(clearedAt[0] >= 0, "it stops showing it once it's let out");
+            WorkerDebugPacket.Entry entry = WorkerDebugSync.entriesIn(helper.getLevel(), area).stream()
+                    .filter(e -> e.entityId() == bulbasaur.getId())
+                    .findFirst()
+                    .orElse(null);
             helper.assertTrue(
-                    clearedAt[0] - openedAt[0] <= CLEARS_WITHIN,
-                    "within " + CLEARS_WITHIN + " ticks, not " + (clearedAt[0] - openedAt[0]));
-            helper.assertFalse(shows(bulbasaur, WorkerStatus.CANT_DELIVER), "it has nothing to deliver");
-            BlockState wheat = helper.getBlockState(BOXED_WHEAT);
-            helper.assertFalse(
-                    wheat.getBlock() instanceof CropBlock crop && crop.isMaxAge(wheat), "and it harvests the wheat");
+                    entry != null && entry.unreachable().contains(wheat), "it found it couldn't reach the wheat");
+            helper.assertTrue(helper.getTick() >= 200, "watched a while after");
+            helper.assertTrue(shown[0] == null, "nothing shown over its head, but it showed " + shown[0]);
         });
     }
 
@@ -335,7 +318,6 @@ public class WorkStatusGameTests {
             helper.assertTrue(
                     clearedAt[0] - placedAt[0] <= CLEARS_WITHIN,
                     "within " + CLEARS_WITHIN + " ticks, not " + (clearedAt[0] - placedAt[0]));
-            helper.assertFalse(shows(pidgey, WorkerStatus.CANT_REACH), "there's no work it can't reach");
             helper.assertTrue(
                     ((Container) helper.getBlockEntity(chest)).countItem(Items.WHEAT) == 10,
                     "and it delivers the wheat");
@@ -343,30 +325,27 @@ public class WorkStatusGameTests {
     }
 
     @GameTest(template = Templates.EMPTY, batch = "work_status_held_off", timeoutTicks = 400)
-    public void aWorkerWhoseWorkIsOffShowsNeitherIcon(GameTestHelper helper) {
-        PokemonEntity bulbasaur = boxedInAwayFromRipeWheat(helper);
+    public void aTransporterWhoseWorkIsOffDoesntShowItHasNowhereToDeliver(GameTestHelper helper) {
+        Workers.isolate(helper);
         PokemonEntity pidgey = transporterWithNowhereToDeliver(helper, new BlockPos(6, 1, 2));
         long[] offAt = {-1};
         String[] shownWhileOff = {null};
         helper.onEachTick(() -> {
             long now = helper.getTick();
             if (offAt[0] < 0) {
-                if (shows(bulbasaur, WorkerStatus.CANT_REACH) && shows(pidgey, WorkerStatus.CANT_DELIVER)) {
-                    WorkerStateManager.setEnabled(bulbasaur.getPokemon(), false);
+                if (shows(pidgey, WorkerStatus.CANT_DELIVER)) {
                     WorkerStateManager.setEnabled(pidgey.getPokemon(), false);
                     offAt[0] = now;
                 }
-            } else if (now > offAt[0] + 2
-                    && shownWhileOff[0] == null
-                    && (shows(bulbasaur, WorkerStatus.CANT_REACH) || shows(pidgey, WorkerStatus.CANT_DELIVER))) {
+            } else if (now > offAt[0] + 2 && shownWhileOff[0] == null && shows(pidgey, WorkerStatus.CANT_DELIVER)) {
                 shownWhileOff[0] = "still shown " + (now - offAt[0]) + " ticks after its work went off";
             }
         });
 
         helper.succeedWhen(() -> {
-            helper.assertTrue(offAt[0] >= 0, "both icons shown while their work was on");
-            helper.assertTrue(helper.getTick() - offAt[0] >= 100, "then watched with their work off");
-            helper.assertTrue(shownWhileOff[0] == null, "neither shown with their work off: " + shownWhileOff[0]);
+            helper.assertTrue(offAt[0] >= 0, "the icon shown while its work was on");
+            helper.assertTrue(helper.getTick() - offAt[0] >= 100, "then watched with its work off");
+            helper.assertTrue(shownWhileOff[0] == null, "not shown with its work off: " + shownWhileOff[0]);
         });
     }
 }

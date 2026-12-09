@@ -48,7 +48,6 @@ public final class WorkIcons {
 
     private static final Icon APPLE = item("apple");
     private static final Icon BAMBOO = item("bamboo");
-    private static final Icon BARRIER = item("barrier");
     private static final Icon BREWING_STAND = item("brewing_stand");
     private static final Icon CACTUS = item("cactus");
     private static final Icon CHEST = item("chest");
@@ -134,7 +133,6 @@ public final class WorkIcons {
             case TIRED -> SLEEPY_Z;
             case UNHAPPY -> SMALL_UNHAPPY_FACE;
             case STRIKING -> SMALL_STRIKING_FACE;
-            case CANT_REACH -> BARRIER;
             case CANT_DELIVER -> CHEST;
             case ASLEEP -> SMALL_MOON;
         };
