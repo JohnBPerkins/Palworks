@@ -20,19 +20,23 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A worker bed, where a pastured worker sleeps (see dev.palworks.sleep.Sleep): a low wooden frame
- * round a cushion, one worker to a bed. Two {@link Tier}s, straw and the nicer wool (in every
- * colour), which sleep the same for now. Three sizes, square: 1 block, 2 by 2 and 3 by 3, for
- * Pokémon up to as wide as that (see dev.palworks.sleep.Beds). A bigger one is placed whole, like a
- * vanilla bed, out from where it's placed, forward and to the right; each of its blocks knows where
- * it is in it ({@link #PART_X}, {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
+ * A worker bed, where a pastured worker sleeps (see dev.palworks.sleep.Sleep): a nest, a soft rim
+ * round a cushion, one worker to a bed (models from common/src/main/make_bed_models.py). Two {@link
+ * Tier}s, straw and the nicer wool (in every colour), which sleep the same for now. Three sizes,
+ * square: 1 block, 2 by 2 and 3 by 3, for Pokémon up to as wide as that (see
+ * dev.palworks.sleep.Beds). A bigger one is placed whole, like a vanilla bed, out from where it's
+ * placed, forward and to the right; each of its blocks knows where it is in it ({@link #PART_X},
+ * {@link #PART_Z}), and breaking any breaks it all, dropping the bed.
  *
- * <p>It's solid a quarter of a block up, its frame and cushion, as a slab is: a worker steps up onto
- * it and lies down on top, in the middle of the bed.
+ * <p>It's solid a quarter of a block up, to the top of its cushion, as a slab is: a worker steps up
+ * onto it and lies down on top, in the middle of the bed. The rim round it is picked by, and a player
+ * bumps into it, but to a Pokémon (and pathing) it isn't there: one as wide as the bed lies over it.
  */
 public class WorkerBedBlock extends Block {
     /**
@@ -71,20 +75,60 @@ public class WorkerBedBlock extends Block {
                     propertiesCodec())
             .apply(instance, WorkerBedBlock::new));
 
-    /** How high a bed is, which a worker lying on it is lifted by: its frame and cushion. */
+    /** How high a bed is, which a worker lying on it is lifted by: the top of its cushion. */
     public static final double HEIGHT = 4 / 16.0;
 
-    // What it looks like, is picked by and collides as: the frame and cushion
+    // What it collides as: up to the top of the cushion
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, HEIGHT * 16, 16);
 
     private final Tier tier;
     private final int size;
+
+    // What each of its blocks is picked by, by PART_X then PART_Z: the cushion, and the rim on the
+    // bed's edges
+    private final VoxelShape[][] outlines = new VoxelShape[MAX_SIZE][MAX_SIZE];
 
     public WorkerBedBlock(Tier tier, int size, Properties properties) {
         super(properties);
         this.tier = tier;
         this.size = size;
         registerDefaultState(stateDefinition.any().setValue(PART_X, 0).setValue(PART_Z, 0));
+        for (int x = 0; x < MAX_SIZE; x++) {
+            for (int z = 0; z < MAX_SIZE; z++) {
+                outlines[x][z] = outline(x, z);
+            }
+        }
+    }
+
+    /** How wide a bed's rim is, in pixels: as make_bed_models.py draws it. */
+    static int rimWidth(int size) {
+        return size + 2;
+    }
+
+    /** How high a bed's rim is, in pixels: as make_bed_models.py draws it. */
+    static int rimHeight(int size) {
+        return size + 5;
+    }
+
+    /** The block at ({@code x}, {@code z}) in the bed: its cushion, and the rim on the bed's sides. */
+    private VoxelShape outline(int x, int z) {
+        int width = rimWidth(size);
+        int height = rimHeight(size);
+        int last = size - 1;
+        VoxelShape shape = SHAPE;
+        if (z == 0) {
+            shape = Shapes.or(shape, Block.box(0, 0, 0, 16, height, width));
+        }
+        if (z == last) {
+            shape = Shapes.or(shape, Block.box(0, 0, 16 - width, 16, height, 16));
+        }
+        if (x == 0) {
+            shape = Shapes.or(shape, Block.box(0, 0, 0, width, height, 16));
+        }
+        if (x == last) {
+            shape = Shapes.or(shape, Block.box(16 - width, 0, 0, 16, height, 16));
+        }
+        return shape;
     }
 
     @Override
@@ -109,6 +153,15 @@ public class WorkerBedBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return outlines[state.getValue(PART_X)][state.getValue(PART_Z)];
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (context instanceof EntityCollisionContext entityContext && entityContext.getEntity() instanceof Player) {
+            return getShape(state, level, pos, context);
+        }
         return SHAPE;
     }
 

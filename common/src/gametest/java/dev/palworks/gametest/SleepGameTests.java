@@ -19,6 +19,7 @@ import dev.palworks.worker.WorkerState;
 import dev.palworks.worker.WorkerStateManager;
 import dev.palworks.worker.WorkerStatus;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.GameTest;
@@ -27,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.item.DyeColor;
@@ -38,6 +40,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Worker sleep: pastured workers sleep in their species' hours, in a straw bed if there's one free,
@@ -624,6 +627,34 @@ public class SleepGameTests {
             helper.assertTrue(
                     Scenes.itemsOnGround(helper, ModBlocks.LARGE_STRAW_BED_ITEM.get()) == 1, "one bed dropped");
         });
+    }
+
+    /** A player bumps into a bed's rim; any other mob, and pathing, only into the cushion under it. */
+    @GameTest(template = Templates.EMPTY)
+    @SuppressWarnings("removal") // makeMockPlayer: vanilla's only mock player in 1.21.1
+    public void aPlayerBumpsIntoABedsRimButAPokemonLiesOverIt(GameTestHelper helper) {
+        WorkerBedBlock large =
+                (WorkerBedBlock) ModBlocks.woolBed(DyeColor.RED, 2).get();
+        BlockPos origin = new BlockPos(2, 1, 2);
+        placeBed(helper, large, origin);
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(origin);
+        BlockState state = level.getBlockState(corner);
+        double cushion = WorkerBedBlock.HEIGHT;
+
+        double forPlayer = state.getCollisionShape(
+                        level, corner, CollisionContext.of(helper.makeMockPlayer(GameType.SURVIVAL)))
+                .max(Direction.Axis.Y);
+        double forMob = state.getCollisionShape(
+                        level, corner, CollisionContext.of(helper.spawn(EntityType.PIG, 0, 2, 0)))
+                .max(Direction.Axis.Y);
+        double forPathing = state.getCollisionShape(level, corner).max(Direction.Axis.Y);
+        double picked = state.getShape(level, corner).max(Direction.Axis.Y);
+        helper.assertTrue(forPlayer > cushion, "a player bumps into the rim: " + forPlayer);
+        helper.assertTrue(picked == forPlayer, "the rim is picked by as high as it's solid: " + picked);
+        helper.assertTrue(forMob == cushion, "a mob only into the cushion: " + forMob);
+        helper.assertTrue(forPathing == cushion, "pathing only into the cushion: " + forPathing);
+        helper.succeed();
     }
 
     /**

@@ -1,77 +1,43 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "palworks:block/red_wool_bed_floor"
-      }
+  "variants": {
+    "part_x=0,part_z=0": {
+      "model": "palworks:block/huge_red_wool_bed_corner"
     },
-    {
-      "when": {
-        "part_z": "0"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_north"
-      }
+    "part_x=0,part_z=1": {
+      "model": "palworks:block/huge_red_wool_bed_edge",
+      "y": 270,
+      "uvlock": true
     },
-    {
-      "when": {
-        "part_z": "2"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_south"
-      }
+    "part_x=0,part_z=2": {
+      "model": "palworks:block/huge_red_wool_bed_corner",
+      "y": 270,
+      "uvlock": true
     },
-    {
-      "when": {
-        "part_x": "0"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_west_mid"
-      }
+    "part_x=1,part_z=0": {
+      "model": "palworks:block/huge_red_wool_bed_edge"
     },
-    {
-      "when": {
-        "part_x": "2"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_east_mid"
-      }
+    "part_x=1,part_z=1": {
+      "model": "palworks:block/huge_red_wool_bed_middle"
     },
-    {
-      "when": {
-        "part_x": "0",
-        "part_z": "1|2"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_west_cap_n"
-      }
+    "part_x=1,part_z=2": {
+      "model": "palworks:block/huge_red_wool_bed_edge",
+      "y": 180,
+      "uvlock": true
     },
-    {
-      "when": {
-        "part_x": "0",
-        "part_z": "0|1"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_west_cap_s"
-      }
+    "part_x=2,part_z=0": {
+      "model": "palworks:block/huge_red_wool_bed_corner",
+      "y": 90,
+      "uvlock": true
     },
-    {
-      "when": {
-        "part_x": "2",
-        "part_z": "1|2"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_east_cap_n"
-      }
+    "part_x=2,part_z=1": {
+      "model": "palworks:block/huge_red_wool_bed_edge",
+      "y": 90,
+      "uvlock": true
     },
-    {
-      "when": {
-        "part_x": "2",
-        "part_z": "0|1"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_east_cap_s"
-      }
+    "part_x=2,part_z=2": {
+      "model": "palworks:block/huge_red_wool_bed_corner",
+      "y": 180,
+      "uvlock": true
     }
-  ]
+  }
 }
