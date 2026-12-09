@@ -1,6 +1,8 @@
 {
   "parent": "palworks:item/template_large_bed",
   "textures": {
-    "cushion": "minecraft:block/magenta_wool"
+    "side": "minecraft:block/magenta_wool",
+    "top": "minecraft:block/magenta_wool",
+    "inner": "minecraft:block/magenta_concrete_powder"
   }
 }

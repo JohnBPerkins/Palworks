@@ -1,41 +1,31 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "palworks:block/white_wool_bed_floor"
-      }
+  "variants": {
+    "part_x=0,part_z=0": {
+      "model": "palworks:block/white_wool_bed"
     },
-    {
-      "when": {
-        "part_z": "0"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_north"
-      }
+    "part_x=0,part_z=1": {
+      "model": "palworks:block/white_wool_bed"
     },
-    {
-      "when": {
-        "part_z": "0"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_south"
-      }
+    "part_x=0,part_z=2": {
+      "model": "palworks:block/white_wool_bed"
     },
-    {
-      "when": {
-        "part_x": "0"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_west_mid"
-      }
+    "part_x=1,part_z=0": {
+      "model": "palworks:block/white_wool_bed"
     },
-    {
-      "when": {
-        "part_x": "0"
-      },
-      "apply": {
-        "model": "palworks:block/bed_rim_east_mid"
-      }
+    "part_x=1,part_z=1": {
+      "model": "palworks:block/white_wool_bed"
+    },
+    "part_x=1,part_z=2": {
+      "model": "palworks:block/white_wool_bed"
+    },
+    "part_x=2,part_z=0": {
+      "model": "palworks:block/white_wool_bed"
+    },
+    "part_x=2,part_z=1": {
+      "model": "palworks:block/white_wool_bed"
+    },
+    "part_x=2,part_z=2": {
+      "model": "palworks:block/white_wool_bed"
     }
-  ]
+  }
 }
