@@ -15,7 +15,6 @@ Check these in order:
    needs the space above it empty, and a Planting worker needs seeds in a chest and a Transporting
    worker to bring them.
 5. **Can it reach the spot?** If there's no path, the worker skips that spot for up to 30 seconds.
-   A worker left with nothing to do because of it shows a barrier over its head.
 6. **Is it hungry, Tired, unhappy or on strike?** Look over its head. See [Hunger](Hunger),
    [Sleep](Sleep) and [Mood](Mood).
 7. **Is the job working yet?** Nothing uses Handiwork, Medicine Production,
