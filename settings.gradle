@@ -12,3 +12,19 @@ rootProject.name = 'palworks'
 include 'common'
 include 'fabric'
 include 'neoforge'
+
+// On CI, Maven Central is fetched from Google's mirror of it. Maven Central rate-limits the shared
+// IP addresses of GitHub's runners (HTTP 429 "Too Many Requests"), and Gradle retried for up to 18
+// minutes before failing the job; the mirror serves the same artifacts without that limit. Only
+// where the CI environment variable is set (GitHub Actions sets it), so local builds are unchanged.
+// Every repository pointing at Maven Central, including ones plugins add later, is switched.
+if (System.getenv('CI')) {
+    def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    gradle.allprojects {
+        repositories.withType(MavenArtifactRepository).configureEach { repo ->
+            if (repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+                repo.url = centralMirror
+            }
+        }
+    }
+}
