@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** The arithmetic of worker hunger: trough caps, drain rates, tree sizes and rests. */
+/** The arithmetic of worker hunger: trough caps, what food is worth, drain rates, tree sizes and rests. */
 class HungerMathTest {
 
     @Test
@@ -13,6 +13,15 @@ class HungerMathTest {
         assertEquals(2, HungerMath.troughCap(4, 0.5));
         assertEquals(3, HungerMath.troughCap(5, 0.5));
         assertEquals(4, HungerMath.troughCap(7, 0.5)); // Snorlax, the heaviest
+    }
+
+    @Test
+    void foodGivesAQuarterOfTheHungerItFillsRoundedUp() {
+        assertEquals(1, HungerMath.foodFullness(2)); // a cookie: at least a point
+        assertEquals(1, HungerMath.foodFullness(3)); // a carrot
+        assertEquals(1, HungerMath.foodFullness(4)); // an apple
+        assertEquals(2, HungerMath.foodFullness(5)); // bread
+        assertEquals(2, HungerMath.foodFullness(8)); // steak
     }
 
     @Test

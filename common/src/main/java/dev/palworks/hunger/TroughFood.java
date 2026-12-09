@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,18 +23,27 @@ import net.minecraft.world.item.ItemStack;
  * What can go in a trough, and how much fullness each item gives a worker that eats it.
  *
  * <ul>
- *   <li>The item tag {@code palworks:trough_food} says what a trough takes (tags reach the client,
- *       so its screen agrees with the server). By default: Cobblemon's berries and Aprijuices. Mochi is left out: it's for EV training, and a trough would waste it.</li>
+ *   <li>A trough takes ordinary food ({@link #isOrdinaryFood}: bread, carrots, cooked fish...) and
+ *       the items of the item tag {@code palworks:trough_food}: by default Cobblemon's berries and
+ *       Aprijuices, and raw chicken (whose chance of Hunger rules it out as ordinary food). Mochi is left out: it's for EV training, and a trough would waste it. Nothing in
+ *       the item tag {@code palworks:not_trough_food} goes in, food or not: by default Cobblemon's
+ *       evolution items (its Sweets and apples are food) and held items (its Medicinal Leek). Tags
+ *       reach the client, so it agrees with the server.</li>
  *   <li>Datapack files {@code data/<namespace>/palworks/trough_food/<name>.json} give how much
  *       fullness an item, or the items of a tag, give: {@code {"values": [{"item":
  *       "cobblemon:oran_berry", "fullness": 2}, {"tag": "cobblemon:berries", "fullness": 1}]}}. An
- *       item they don't name gives 1, as Cobblemon's berries, Mochi and Aprijuice do when
- *       hand-fed. Items named outright win over tags; between tags, the first file (by name) wins.</li>
+ *       item they don't name gives a quarter of the hunger it fills on a player's bar, rounded up
+ *       ({@link HungerMath#foodFullness}), if it's food, and otherwise 1, as Cobblemon's berries,
+ *       Mochi and Aprijuice do when hand-fed. Items named outright win over tags; between tags, the
+ *       first file (by name) wins.</li>
  * </ul>
  */
 public final class TroughFood {
-    /** What a trough takes. */
+    /** What a trough takes besides ordinary food. */
     public static final TagKey<Item> TAG = TagKey.create(Registries.ITEM, Palworks.id("trough_food"));
+
+    /** What a trough never takes, even if it's food. */
+    public static final TagKey<Item> NOT_TROUGH_FOOD = TagKey.create(Registries.ITEM, Palworks.id("not_trough_food"));
 
     // The fields of a file's entries
     private static final String ITEM = "item";
@@ -69,16 +80,30 @@ public final class TroughFood {
 
     /** Whether a trough takes this item. */
     public static boolean accepts(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(TAG);
+        return !stack.isEmpty() && !stack.is(NOT_TROUGH_FOOD) && (stack.is(TAG) || isOrdinaryFood(stack));
     }
 
-    /** Whether a trough takes this item. */
-    @SuppressWarnings("deprecation") // builtInRegistryHolder: the item's own holder, which tags are bound to
+    /** Whether a trough takes this item, as it usually is. */
     public static boolean accepts(Item item) {
-        return item.builtInRegistryHolder().is(TAG);
+        return accepts(item.getDefaultInstance());
     }
 
-    /** The fullness one of these gives a worker that eats it from a trough. */
+    /**
+     * Whether this is ordinary food: something a player can eat that only fills them. Food that
+     * does anything else when eaten is left out: the bad (rotten flesh, spider eyes, poisonous
+     * potatoes, pufferfish; raw chicken too, but the trough food tag lets it back in) and the precious (golden apples), which a transporter would
+     * otherwise fetch from a chest to fill a trough. So is food that leaves a bowl or bottle
+     * behind (stews, honey): a trough has nowhere to put it.
+     */
+    public static boolean isOrdinaryFood(ItemStack stack) {
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        return food != null
+                && food.effects().isEmpty()
+                && food.usingConvertsTo().isEmpty()
+                && !stack.getItem().hasCraftingRemainingItem();
+    }
+
+    /** The fullness one of these gives a worker that eats it, from a trough or by hand. */
     public int fullnessOf(ItemStack stack) {
         Integer named = items.get(
                 stack.getItemHolder().unwrapKey().map(key -> key.location()).orElse(null));
@@ -90,7 +115,8 @@ public final class TroughFood {
                 return value.fullness();
             }
         }
-        return DEFAULT_FULLNESS;
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        return food != null ? HungerMath.foodFullness(food.nutrition()) : DEFAULT_FULLNESS;
     }
 
     /** How many values were loaded: items, then tags. */
