@@ -3,6 +3,6 @@
   "textures": {
     "side": "minecraft:block/cyan_wool",
     "top": "minecraft:block/cyan_wool",
-    "inner": "minecraft:block/white_wool"
+    "inner": "minecraft:block/cyan_concrete_powder"
   }
 }

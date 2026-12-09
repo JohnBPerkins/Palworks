@@ -3,6 +3,6 @@
   "textures": {
     "side": "minecraft:block/brown_wool",
     "top": "minecraft:block/brown_wool",
-    "inner": "minecraft:block/white_wool"
+    "inner": "minecraft:block/brown_concrete_powder"
   }
 }

@@ -3,6 +3,6 @@
   "textures": {
     "side": "minecraft:block/pink_wool",
     "top": "minecraft:block/pink_wool",
-    "inner": "minecraft:block/white_wool"
+    "inner": "minecraft:block/pink_concrete_powder"
   }
 }

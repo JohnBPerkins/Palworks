@@ -9,7 +9,8 @@ in the blockstate (uvlock, so the wool lines up). The rim is wider and taller on
 The shapes are in templates; each bed's own models only name its textures:
     side    the rim's sides           (wool beds: the colour's wool; straw: hay bale side)
     top     the rim's top             (wool: the colour's wool; straw: hay bale top)
-    inner   the cushion in the middle (wool: white wool; straw: hay bale top)
+    inner   the cushion in the middle (wool: the colour's concrete powder, a shade off the rim;
+            straw: hay bale top)
 
 Its item is the whole bed shrunk into one block, drawn bigger in the inventory the bigger the bed.
 
@@ -150,7 +151,7 @@ def beds():
                     "inner": "minecraft:block/hay_block_top"}
     for c in COLOURS:
         wool = f"minecraft:block/{c}_wool"
-        yield f"{c}_wool", {"side": wool, "top": wool, "inner": "minecraft:block/white_wool"}
+        yield f"{c}_wool", {"side": wool, "top": wool, "inner": f"minecraft:block/{c}_concrete_powder"}
 
 
 def main():
