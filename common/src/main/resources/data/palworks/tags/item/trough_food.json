@@ -8,6 +8,7 @@
     {
       "id": "#cobblemon:aprijuices",
       "required": false
-    }
+    },
+    "minecraft:chicken"
   ]
 }

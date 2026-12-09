@@ -35,6 +35,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -173,7 +175,6 @@ public class HungerGameTests {
         TroughBlockEntity trough = trough(helper, TROUGH);
         helper.assertTrue(trough.canPlaceItem(0, berries(1)), "a berry goes in");
         helper.assertFalse(trough.canPlaceItem(0, new ItemStack(Items.DIRT)), "dirt doesn't");
-        helper.assertFalse(trough.canPlaceItem(0, new ItemStack(Items.BREAD)), "nor does bread: Cobblemon food only");
 
         // A hopper above it feeds it the berry, and keeps the dirt
         helper.setBlock(TROUGH.above(), Blocks.HOPPER);
@@ -185,6 +186,49 @@ public class HungerGameTests {
             helper.assertTrue(trough.lastFood().is(oranBerry()), "the berry is what's shown being eaten");
             helper.assertTrue(hopper.getItem(0).is(Items.DIRT), "the dirt stayed in the hopper");
         });
+    }
+
+    private static Item cobblemon(String id) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("cobblemon", id));
+    }
+
+    @GameTest(template = Templates.EMPTY)
+    public void aTroughTakesOrdinaryFoodButNotBadOrPreciousFood(GameTestHelper helper) {
+        TroughBlockEntity trough = trough(helper, TROUGH);
+        for (Item food : List.of(
+                Items.BREAD,
+                Items.CARROT,
+                Items.COOKED_BEEF,
+                Items.SWEET_BERRIES,
+                Items.GOLDEN_CARROT,
+                Items.CHICKEN)) { // raw chicken's chance of Hunger is let off
+            helper.assertTrue(trough.canPlaceItem(0, new ItemStack(food)), food + " goes in");
+        }
+        for (Item food : List.of(
+                // Bad for you
+                Items.ROTTEN_FLESH,
+                Items.SPIDER_EYE,
+                Items.POISONOUS_POTATO,
+                Items.PUFFERFISH,
+                // Too good to fill a trough with
+                Items.GOLDEN_APPLE,
+                Items.ENCHANTED_GOLDEN_APPLE,
+                // Leaves a bowl or bottle
+                Items.MUSHROOM_STEW,
+                Items.HONEY_BOTTLE,
+                // Cobblemon food that's for evolving or holding
+                cobblemon("strawberry_sweet"),
+                cobblemon("tart_apple"),
+                cobblemon("medicinal_leek"))) {
+            helper.assertFalse(trough.canPlaceItem(0, new ItemStack(food)), food + " doesn't");
+        }
+
+        // Worth a quarter of the hunger it fills, rounded up
+        trough.addFood(new ItemStack(Items.CARROT)); // 3
+        helper.assertTrue(feedIn(trough) == 1, "a carrot is a point: " + feedIn(trough));
+        trough.addFood(new ItemStack(Items.BREAD)); // 5
+        helper.assertTrue(feedIn(trough) == 3, "bread is 2: " + feedIn(trough));
+        helper.succeed();
     }
 
     @GameTest(template = Templates.EMPTY)
@@ -607,6 +651,73 @@ public class HungerGameTests {
         helper.assertTrue(Hunger.workSpeed(pokemon, state) == 1.0, "not slowed");
         helper.runAfterDelay(300, () -> {
             helper.assertTrue(feedIn(trough) == 9, "it didn't eat: " + feedIn(trough) + " feed left");
+            helper.assertTrue(pokemon.getCurrentFullness() == 0, "still empty");
+            helper.succeed();
+        });
+    }
+
+    // ---- Hand-feeding ----
+
+    /** Its owner right-clicks it with a stack of this, as Minecraft does: whether the click was used. */
+    private static boolean handFeed(PokemonEntity worker, ServerPlayer player, ItemStack food) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, food);
+        return worker.interact(player, InteractionHand.MAIN_HAND).consumesAction();
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "hunger_hand", timeoutTicks = 100)
+    public void anOwnerCanHandFeedTheirWorkerOrdinaryFoodUpToFull(GameTestHelper helper) {
+        Workers.isolate(helper);
+        ServerPlayer owner = Workers.owner(helper, START);
+        owner.setGameMode(
+                net.minecraft.world.level.GameType.SURVIVAL); // the mock player is in creative, which uses nothing up
+        PokemonEntity worker = Workers.sendOut(helper, owner, WORKER, START);
+        Pokemon pokemon = worker.getPokemon();
+        pokemon.setCurrentFullness(0);
+        helper.runAfterDelay(20, () -> {
+            ItemStack bread = new ItemStack(Items.BREAD, 10);
+            helper.assertTrue(handFeed(worker, owner, bread), "it ate the bread");
+            helper.assertTrue(pokemon.getCurrentFullness() == 2, "worth 2: " + pokemon.getCurrentFullness());
+            helper.assertTrue(bread.getCount() == 9, "one was eaten: " + bread.getCount());
+            helper.assertTrue(handFeed(worker, owner, new ItemStack(Items.CHICKEN)), "raw chicken too");
+            helper.assertTrue(pokemon.getCurrentFullness() == 3, "worth 1: " + pokemon.getCurrentFullness());
+
+            // Past what a trough fills it to, up to full, then no more
+            for (int i = 0; i < pokemon.getMaxFullness(); i++) {
+                handFeed(worker, owner, bread);
+            }
+            helper.assertTrue(pokemon.isFull(), "full: " + pokemon.getCurrentFullness());
+            int left = bread.getCount();
+            helper.assertFalse(handFeed(worker, owner, bread), "a full one turns it down");
+            helper.assertTrue(bread.getCount() == left, "and none is used");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "hunger_hand_refused", timeoutTicks = 100)
+    public void handFeedingLeavesBerriesToCobblemonAndBadFoodAndOthersOut(GameTestHelper helper) {
+        Workers.isolate(helper);
+        ServerPlayer owner = Workers.owner(helper, START);
+        PokemonEntity worker = Workers.sendOut(helper, owner, WORKER, START);
+        Pokemon pokemon = worker.getPokemon();
+        pokemon.setCurrentFullness(0);
+        helper.runAfterDelay(20, () -> {
+            // An Oran Berry only heals: Cobblemon doesn't feed it to one that isn't hurt, and nor do we
+            ItemStack berry = berries(5);
+            handFeed(worker, owner, berry);
+            helper.assertTrue(berry.getCount() == 5 && pokemon.getCurrentFullness() == 0, "the berry is Cobblemon's");
+
+            ItemStack flesh = new ItemStack(Items.ROTTEN_FLESH, 5);
+            helper.assertFalse(handFeed(worker, owner, flesh), "rotten flesh isn't food for it");
+            helper.assertTrue(flesh.getCount() == 5, "none used");
+
+            // Not the owner's to feed
+            @SuppressWarnings("removal") // makeMockServerPlayerInLevel: vanilla's only mock player in 1.21.1
+            ServerPlayer stranger = helper.makeMockServerPlayerInLevel();
+            helper.assertFalse(handFeed(worker, stranger, new ItemStack(Items.BREAD)), "a stranger can't feed it");
+
+            // Work off: its hunger is Cobblemon's, so Palworks feeds it nothing
+            WorkerStateManager.setEnabled(pokemon, false);
+            helper.assertFalse(handFeed(worker, owner, new ItemStack(Items.BREAD)), "work off: no bread");
             helper.assertTrue(pokemon.getCurrentFullness() == 0, "still empty");
             helper.succeed();
         });
