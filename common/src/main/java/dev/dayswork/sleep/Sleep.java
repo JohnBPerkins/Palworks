@@ -15,7 +15,7 @@ import net.minecraft.world.entity.ai.Brain;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Worker sleep. Only pastured workers keep a schedule, as only a Palworld base's pals do: party
+ * Worker sleep. Only pastured workers keep a schedule: party
  * workers stay awake with their trainer. Each sleeps in its species' Cobblemon sleep hours
  * ({@code behaviour.resting.times}), at night if those are the whole day, every species alike, even
  * one Cobblemon gives no sleep animation (it lies still in its normal pose, see {@link SleepPose}).

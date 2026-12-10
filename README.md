@@ -71,5 +71,5 @@ testing, and how to submit changes.
 
 Day's Work is released under the [MIT License](LICENSE).
 
-Day's Work is an unofficial, fan-made project. It is not affiliated with or endorsed by Mojang,
-Cobblemon, or Pocketpair (Palworld). "Minecraft" is a trademark of Mojang Synergies AB.
+Day's Work is an unofficial, fan-made project. It is not affiliated with or endorsed by Mojang
+or Cobblemon. "Minecraft" is a trademark of Mojang Synergies AB.
