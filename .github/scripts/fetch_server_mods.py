@@ -31,7 +31,7 @@ import urllib.request
 
 API = "https://api.modrinth.com/v2"
 # Modrinth asks API clients to identify themselves.
-USER_AGENT = "JohnBPerkins/Palworks-CI (github.com/JohnBPerkins/Palworks)"
+USER_AGENT = "JohnBPerkins/cobblemon-days-work-CI (github.com/JohnBPerkins/cobblemon-days-work)"
 
 # How many times to try a request, and how long to wait before the first retry (doubling after)
 ATTEMPTS = 5

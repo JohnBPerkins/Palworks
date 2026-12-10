@@ -42,5 +42,5 @@ Day's Work is in early development and isn't published to a mod host yet. Some j
 working and others are still being built. The [Jobs](Jobs) page shows the status of each one.
 
 Found a bug or have an idea? Open an
-[issue](https://github.com/JohnBPerkins/Palworks/issues). Want to help build it? See the
-[contributing guide](https://github.com/JohnBPerkins/Palworks/blob/main/.github/CONTRIBUTING.md).
+[issue](https://github.com/JohnBPerkins/cobblemon-days-work/issues). Want to help build it? See the
+[contributing guide](https://github.com/JohnBPerkins/cobblemon-days-work/blob/main/.github/CONTRIBUTING.md).

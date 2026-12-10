@@ -14,8 +14,8 @@
 Day's Work isn't on a mod host yet, so for now you build the jar yourself. You need JDK 21 and Git.
 
 ```bash
-git clone https://github.com/JohnBPerkins/Palworks.git
-cd Palworks
+git clone https://github.com/JohnBPerkins/cobblemon-days-work.git
+cd cobblemon-days-work
 ./gradlew assemble
 ```
 

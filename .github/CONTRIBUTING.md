@@ -249,7 +249,7 @@ in-game check: use the dev runs above, or a normal Minecraft instance with the b
 
 ## Wiki
 
-Player documentation lives on the [GitHub wiki](https://github.com/JohnBPerkins/Palworks/wiki),
+Player documentation lives on the [GitHub wiki](https://github.com/JohnBPerkins/cobblemon-days-work/wiki),
 built from this repo; the README only gives an overview and links there. When a change alters what
 players see or can set up, update the page for it in the same PR.
 

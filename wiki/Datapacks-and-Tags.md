@@ -38,7 +38,7 @@ change a default, put a file at the same path as ours in your datapack.
 The work skills are `kindling`, `watering`, `planting`, `generating_electricity`, `handiwork`,
 `gathering`, `lumbering`, `mining`, `unearthing`, `medicine_production`, `healing`, `cooling`, `transporting`, `nether` and
 `farming`. The defaults are in
-[`common/src/main/resources/data/dayswork/dayswork/suitability`](https://github.com/JohnBPerkins/Palworks/tree/main/common/src/main/resources/data/dayswork/dayswork/suitability),
+[`common/src/main/resources/data/dayswork/dayswork/suitability`](https://github.com/JohnBPerkins/cobblemon-days-work/tree/main/common/src/main/resources/data/dayswork/dayswork/suitability),
 and the [work skill pages](Suitabilities#every-work-skill) list who they give each skill to.
 
 To change a species on one server or world instead, use `/dayswork suitability` (see
