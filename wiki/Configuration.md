@@ -2,7 +2,7 @@
 
 ## Server settings
 
-`config/palworks.json` (written with the defaults the first time the server starts) holds the
+`config/dayswork.json` (written with the defaults the first time the server starts) holds the
 settings that aren't per-Pokémon:
 
 ```json
@@ -41,7 +41,7 @@ settings that aren't per-Pokémon:
 - **`party_work_on_by_default`**, **`pasture_work_on_by_default`**: whether a Pokémon's work
   starts switched on in your party, and in a pasture. By default it's on in both, so a Pokémon with
   a work skill goes straight to work (you switch one off from its interact wheel). Each Pokémon has a switch for each place (see
-  [Workers](Workers#switching-work-on-and-off)); these set them for Pokémon Palworks hasn't seen
+  [Workers](Workers#switching-work-on-and-off)); these set them for Pokémon Day's Work hasn't seen
   yet, so changing them doesn't switch any others.
 - **`work_range_horizontal`** (8 to 64): how many blocks out each way a worker looks for and takes
   jobs. Bigger ranges scan more of the world each tick.
@@ -56,7 +56,7 @@ settings that aren't per-Pokémon:
 - **`watering_cooldown_seconds`** (5 to 600): how long after a crop is watered until it can be
   watered again. Crops watered before a restart can be watered again straight away.
 - **`hunger`**: how workers get hungry and eat (see [Hunger](Hunger)).
-  - **`enabled`**: `false` turns hunger off: Palworks leaves fullness entirely to Cobblemon.
+  - **`enabled`**: `false` turns hunger off: Day's Work leaves fullness entirely to Cobblemon.
   - **`work_per_fullness`** (1 to 500): how many units of work use up one point of fullness. A
     unit is a crop harvested, a seed planted, a crop watered, a furnace or brewing stand lit, a crystal mined, a
     trip to pick up or deliver, or every 8 logs of a tree (at most 5 a tree).
@@ -85,24 +85,24 @@ settings that aren't per-Pokémon:
 Any setting left out keeps its default. If a value is out of range, a fraction is given where a
 whole number goes, or the file isn't valid JSON, the server logs a warning and uses the defaults
 for every setting. Your file is left as it is for you to fix, and a copy is kept beside it as
-`palworks.json.invalid`, because changing a setting in game (below) writes the file again. A name
+`dayswork.json.invalid`, because changing a setting in game (below) writes the file again. A name
 that isn't a setting (a misspelt one, say) does nothing: the server logs a warning naming it, and
 uses the rest of the file. Changes to the file apply the next time the server starts.
 
 Admins (OP level 2, or the server console) can also change them in game, straight away. Each
 setting is named by its place in the file, and the change is written to the file:
 
-- `/palworks config get [<setting>]`: one setting, or all of them, with their defaults.
-- `/palworks config set <setting> <value>`: e.g. `/palworks config set hunger.enabled false`. Values
+- `/dayswork config get [<setting>]`: one setting, or all of them, with their defaults.
+- `/dayswork config set <setting> <value>`: e.g. `/dayswork config set hunger.enabled false`. Values
   must be in the same ranges as in the file.
-- `/palworks config reset <setting>` or `/palworks config reset all`: back to the defaults.
+- `/dayswork config reset <setting>` or `/dayswork config reset all`: back to the defaults.
 
-The display settings in `config/palworks-client.json` are each player's own, so they're only
+The display settings in `config/dayswork-client.json` are each player's own, so they're only
 changed in that file.
 
 ## Display settings
 
-`config/palworks-client.json` (written with the defaults the first time the game starts) holds each
+`config/dayswork-client.json` (written with the defaults the first time the game starts) holds each
 player's own display settings:
 
 ```json

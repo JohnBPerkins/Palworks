@@ -1,14 +1,14 @@
-# Palworks
+# Cobblemon: Day's Work
 
-Palworks is a multi-loader Minecraft mod (**1.21.1**, **Fabric + NeoForge**) that turns your
+Day's Work is a multi-loader Minecraft mod (**1.21.1**, **Fabric + NeoForge**) that turns your
 owned [Cobblemon](https://cobblemon.com) Pokémon into automated workers — Palworld-style "Pals."
 
 Send one of your Pokémon out into the world and it scans for nearby work and does it on its own:
 smelting, farming, lumbering, and hauling. What a Pokémon is good at depends on its
 **work skills** (derived from its type/species), so different Pals are better at different jobs.
 
-> **Requires [Cobblemon](https://cobblemon.com).** Palworks reads your owned Pokémon and assigns
-> them jobs, so the game won't start with Palworks installed and Cobblemon missing.
+> **Requires [Cobblemon](https://cobblemon.com).** Day's Work reads your owned Pokémon and assigns
+> them jobs, so the game won't start with Day's Work installed and Cobblemon missing.
 
 ## Features
 
@@ -28,7 +28,7 @@ smelting, farming, lumbering, and hauling. What a Pokémon is good at depends on
   (built with [Architectury](https://architectury.dev)).
 
 **Everything else is on the [wiki](https://github.com/JohnBPerkins/Palworks/wiki)**: setting up your first workers, every job, settings,
-commands, and customizing Palworks with datapacks and resource packs.
+commands, and customizing Day's Work with datapacks and resource packs.
 
 ## Requirements
 
@@ -36,16 +36,16 @@ commands, and customizing Palworks with datapacks and resource packs.
 - [Cobblemon](https://cobblemon.com) **1.8** (any 1.8 version, from 1.8.0; not 1.7 or 1.9)
 - **Fabric Loader + Fabric API**, _or_ **NeoForge**
 - [Architectury API](https://modrinth.com/mod/architectury-api) **13.0.8** or later (the shared
-  library Palworks uses to run on both loaders)
+  library Day's Work uses to run on both loaders)
 - Java **21** (required to play 1.21.1; bundled with most modern launchers)
 
 ## Installation
 
-> Palworks is not yet published to a mod host. For now, build it from source (below).
+> Day's Work is not yet published to a mod host. For now, build it from source (below).
 
 1. Install your loader (Fabric + Fabric API, or NeoForge), Architectury API and Cobblemon for
    Minecraft 1.21.1.
-2. Drop the matching Palworks jar (`palworks-fabric-*.jar` or `palworks-neoforge-*.jar`) into
+2. Drop the matching Day's Work jar (`dayswork-fabric-*.jar` or `dayswork-neoforge-*.jar`) into
    your `mods/` folder.
 3. Launch the game.
 
@@ -69,7 +69,7 @@ testing, and how to submit changes.
 
 ## License
 
-Palworks is released under the [MIT License](LICENSE).
+Day's Work is released under the [MIT License](LICENSE).
 
-Palworks is an unofficial, fan-made project. It is not affiliated with or endorsed by Mojang,
+Day's Work is an unofficial, fan-made project. It is not affiliated with or endorsed by Mojang,
 Cobblemon, or Pocketpair (Palworld). "Minecraft" is a trademark of Mojang Synergies AB.

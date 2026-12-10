@@ -1,6 +1,6 @@
 # Advancements
 
-Palworks has its own advancement tab. Your workers earn the advancements for you: each one goes to
+Day's Work has its own advancement tab. Your workers earn the advancements for you: each one goes to
 the Pokémon's owner, as long as you're online when it happens. Missed one while you were away?
 Nearly all of them come round again.
 
@@ -10,7 +10,7 @@ Nearly all of them come round again.
 
 | Advancement | How to get it | Frame |
 |---|---|---|
-| Palworks | Put a Pokémon to work | root |
+| Day's Work | Put a Pokémon to work | root |
 | Day One | Have a worker finish a job | task |
 | Fired Up | Have a worker light a furnace, blast furnace or smoker | task |
 | Brewmaster | Have a worker light a brewing stand | task |
@@ -60,14 +60,14 @@ Rude Awakening goes to whoever hit the worker, not its owner.
 
 ## For datapacks
 
-The advancements are ordinary datapack files, in `data/palworks/advancement/workers/`, so a
-datapack can change them or add more. Palworks adds three triggers for them:
+The advancements are ordinary datapack files, in `data/dayswork/advancement/workers/`, so a
+datapack can change them or add more. Day's Work adds three triggers for them:
 
-- `palworks:worker_job`: one of your workers did some work. Optional conditions: `jobs` (job type
+- `dayswork:worker_job`: one of your workers did some work. Optional conditions: `jobs` (job type
   ids such as `chop_tree`), `skill` (a work skill id such as `nether`), `min_level` (the worker's
   level in that skill, or with no `skill` in every skill the job took), `blocks` (the block it
   worked: an id, a list or a `#tag`), `min_amount` (a felled tree's logs) and `labels` (Cobblemon
   species labels such as `legendary`, any of them).
-- `palworks:worker_event`: `event` is one of `ate`, `slept_in_bed`, `napped_in_bed`,
+- `dayswork:worker_event`: `event` is one of `ate`, `slept_in_bed`, `napped_in_bed`,
   `went_on_strike`, `back_to_work` and `woke_a_worker`.
-- `palworks:workers`: at least `min` of your Pokémon are working at once.
+- `dayswork:workers`: at least `min` of your Pokémon are working at once.

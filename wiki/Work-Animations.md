@@ -10,13 +10,13 @@ worker also stands where it can see the spot its move aims at (or the top of the
 move doesn't go through leaves, a wall or the ground. An apricorn on the outside of a tree, for
 example, is picked from outside the tree, not from underneath it.
 
-**Poser animations.** While a Pokémon is working, it has the aspect `palworks-working`, plus one for
-the job: `palworks-harvest-crops`, `palworks-chop-tree`, `palworks-fuel-furnace`, and so on. A
+**Poser animations.** While a Pokémon is working, it has the aspect `dayswork-working`, plus one for
+the job: `dayswork-harvest-crops`, `dayswork-chop-tree`, `dayswork-fuel-furnace`, and so on. A
 resource pack can animate a species from its poser JSON with a pose condition such as
-`"condition": "q.has_aspect('palworks-chop-tree')"`.
+`"condition": "q.has_aspect('dayswork-chop-tree')"`.
 
 **Per-species changes (the worker roster).** A datapack can give a species its own version of any
-work animation. Use files at `data/<namespace>/palworks/work_animations/<name>.json`:
+work animation. Use files at `data/<namespace>/dayswork/work_animations/<name>.json`:
 
 ```json
 {

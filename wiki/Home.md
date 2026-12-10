@@ -1,6 +1,6 @@
-# Palworks Wiki
+# Cobblemon: Day's Work Wiki
 
-Palworks is a Minecraft mod for **1.21.1** (Fabric and NeoForge) that turns your
+Day's Work is a Minecraft mod for **1.21.1** (Fabric and NeoForge) that turns your
 [Cobblemon](https://cobblemon.com) Pokémon into workers, Palworld-style. Send a Pokémon out and it
 looks for work nearby and does it on its own: smelting, farming, watering, chopping trees, and
 carrying items to your chests.
@@ -9,7 +9,7 @@ What a Pokémon can do depends on its **type** and, for some, its **species**: a
 furnaces, a Grass type tends crops, a Water type waters them, a Flying type hauls items, and so on.
 How well it does it depends on how strong it is.
 
-> Palworks requires Cobblemon. It does nothing without it.
+> Day's Work requires Cobblemon. It does nothing without it.
 
 ## Start here
 
@@ -38,7 +38,7 @@ How well it does it depends on how strong it is.
 
 ## Project status
 
-Palworks is in early development and isn't published to a mod host yet. Some jobs are fully
+Day's Work is in early development and isn't published to a mod host yet. Some jobs are fully
 working and others are still being built. The [Jobs](Jobs) page shows the status of each one.
 
 Found a bug or have an idea? Open an

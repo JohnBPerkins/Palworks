@@ -7,8 +7,8 @@ servers can change them without code. `/reload` applies changes.
 
 Which work a Pokémon can do (its [work skills](Suitabilities), which the files call suitabilities)
 comes from datapack files, one per work skill:
-`data/<namespace>/palworks/suitability/<skill>.json`. For example, part of the default
-`data/palworks/palworks/suitability/lumbering.json`:
+`data/<namespace>/dayswork/suitability/<skill>.json`. For example, part of the default
+`data/dayswork/dayswork/suitability/lumbering.json`:
 
 ```json
 {
@@ -30,7 +30,7 @@ comes from datapack files, one per work skill:
   takes a skill away from Alolan Persian only.
 
 Files for the same skill from different namespaces **merge**, like vanilla tags: an addon can add
-`data/myaddon/palworks/suitability/kindling.json` with just its own entries. Where two files give
+`data/myaddon/dayswork/suitability/kindling.json` with just its own entries. Where two files give
 the same type or species a level, the higher one wins, and a species' `0` wins over any level. Add
 `"replace": true` to a file to use only it for that skill, ignoring the other namespaces' files. To
 change a default, put a file at the same path as ours in your datapack.
@@ -38,19 +38,19 @@ change a default, put a file at the same path as ours in your datapack.
 The work skills are `kindling`, `watering`, `planting`, `generating_electricity`, `handiwork`,
 `gathering`, `lumbering`, `mining`, `unearthing`, `medicine_production`, `healing`, `cooling`, `transporting`, `nether` and
 `farming`. The defaults are in
-[`common/src/main/resources/data/palworks/palworks/suitability`](https://github.com/JohnBPerkins/Palworks/tree/main/common/src/main/resources/data/palworks/palworks/suitability),
+[`common/src/main/resources/data/dayswork/dayswork/suitability`](https://github.com/JohnBPerkins/Palworks/tree/main/common/src/main/resources/data/dayswork/dayswork/suitability),
 and the [work skill pages](Suitabilities#every-work-skill) list who they give each skill to.
 
-To change a species on one server or world instead, use `/palworks suitability` (see
+To change a species on one server or world instead, use `/dayswork suitability` (see
 [Commands](Commands#work-skills)).
 
 ## Trough food
 
 Troughs take ordinary food (food that only fills you up) and the items in the
-`palworks:trough_food` item tag: by default Cobblemon's berries and Aprijuices, and raw chicken. They never take the
-items in `palworks:not_trough_food`: by default Cobblemon's evolution and held items. Datapacks can
+`dayswork:trough_food` item tag: by default Cobblemon's berries and Aprijuices, and raw chicken. They never take the
+items in `dayswork:not_trough_food`: by default Cobblemon's evolution and held items. Datapacks can
 add to either tag, and set how much feed an item is worth in
-`data/<namespace>/palworks/trough_food/<name>.json` (anything not listed is worth a quarter of the
+`data/<namespace>/dayswork/trough_food/<name>.json` (anything not listed is worth a quarter of the
 hunger it fills, rounded up, if it's food, and 1 otherwise):
 
 ```json
@@ -67,7 +67,7 @@ See [Hunger and Troughs](Hunger).
 Blocks added to the tags below also say which work skill works them in their item's tooltip, while
 Shift is held (see [Workers](Workers#what-the-icons-mean)).
 
-## `#palworks:furnaces`
+## `#dayswork:furnaces`
 
 The blocks [Kindling](Jobs#light-furnaces) workers light: by default the furnace, blast furnace and
 smoker. A modded block needs a furnace block entity to work (one without still says Kindling in its
@@ -75,7 +75,7 @@ tooltip).
 
 To add furnaces from another mod, create this file in your datapack:
 
-`data/palworks/tags/block/furnaces.json`
+`data/dayswork/tags/block/furnaces.json`
 
 ```json
 {
@@ -88,18 +88,18 @@ To add furnaces from another mod, create this file in your datapack:
 
 Keep `"replace": false` so your entries are added to the defaults instead of replacing them.
 
-## `#palworks:brewing_stands`
+## `#dayswork:brewing_stands`
 
 The blocks [Kindling](Jobs#light-brewing-stands) workers light in place of blaze powder: by default
 the brewing stand. A modded block needs a brewing stand block entity to work (one without still
 says Kindling in its tooltip). Add to it as to the furnaces tag, in
-`data/palworks/tags/block/brewing_stands.json`.
+`data/dayswork/tags/block/brewing_stands.json`.
 
 ## Boulders
 
 What the boulders [Unearthing](Jobs#raise-boulders) workers raise are made of comes from one
-file per kind of boulder: `data/<namespace>/palworks/boulders/<kind>.json`. For example, the default
-`data/palworks/palworks/boulders/volcanic.json`:
+file per kind of boulder: `data/<namespace>/dayswork/boulders/<kind>.json`. For example, the default
+`data/dayswork/dayswork/boulders/volcanic.json`:
 
 ```json
 {
@@ -137,7 +137,7 @@ is a new kind. Every block should drop something for a pickaxe without Silk Touc
 blue ice are mined with it.
 
 The Unearthing level each ore needs is one table for every kind, in
-`data/<namespace>/palworks/boulder_ores/<name>.json` (the default is `ore_levels.json`):
+`data/<namespace>/dayswork/boulder_ores/<name>.json` (the default is `ore_levels.json`):
 
 ```json
 { "minecraft:gold_ore": 3, "minecraft:diamond_ore": 4, "examplemod:tin_ore": 2 }

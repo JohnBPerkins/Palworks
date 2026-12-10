@@ -10,7 +10,7 @@ A Pokémon works when all of these are true:
 - **It's out in the world**: sent out from your party, or roaming a Cobblemon **pasture**. Pokémon
   in your PC or in their ball aren't in the world.
 - **It has at least one [work skill](Suitabilities)**. One with none is never a
-  worker, and Palworks leaves it alone.
+  worker, and Day's Work leaves it alone.
 - **Its work is switched on.** It starts on, in your party and in a pasture; you can switch it off
   (below). The server's [settings](Configuration) can change either.
 
@@ -20,12 +20,12 @@ What a worker can do depends on its [work skills](Suitabilities).
 
 Shift-right-click your Pokémon and use the **bottom slot of the interact wheel**: a green check
 means its work is on, a red cross that it's off. With its work off, it's a normal Cobblemon Pokémon
-again: no jobs, and Palworks' [hunger](Hunger), [sleep](Sleep) and [mood](Mood) leave it alone.
+again: no jobs, and Day's Work's [hunger](Hunger), [sleep](Sleep) and [mood](Mood) leave it alone.
 
 A Pokémon has a switch for your party and another for a pasture, and the wheel flips the one for
 where it is. So one you keep off in your party still works once you put it in a pasture, and one
 you switched off in a pasture stays off there.
-Admins can also use `/palworks worker enable` and `disable` (see [Commands](Commands)).
+Admins can also use `/dayswork worker enable` and `disable` (see [Commands](Commands)).
 
 ## How workers find jobs
 

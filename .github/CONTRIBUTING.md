@@ -1,6 +1,6 @@
-# Contributing to Palworks
+# Contributing to Day's Work
 
-Thanks for your interest in improving Palworks! This guide covers how to get set up, the
+Thanks for your interest in improving Day's Work! This guide covers how to get set up, the
 conventions the project follows, and how to get your changes merged.
 
 By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -50,7 +50,7 @@ CI's `lint` job runs `./gradlew lint`, the same check as the hook.
 
 ## Project layout
 
-Palworks is a multi-loader mod built with [Architectury](https://architectury.dev):
+Day's Work is a multi-loader mod built with [Architectury](https://architectury.dev):
 
 | Module      | Contents                                                                   |
 |-------------|----------------------------------------------------------------------------|
@@ -67,8 +67,8 @@ Dev runs load Cobblemon, so you can test in-game straight from Gradle (JDK 21 re
 
 | Command | What it starts |
 |---|---|
-| `./gradlew :fabric:runClient` | Fabric game client with Cobblemon and Palworks |
-| `./gradlew :neoforge:runClient` | NeoForge game client with Cobblemon and Palworks |
+| `./gradlew :fabric:runClient` | Fabric game client with Cobblemon and Day's Work |
+| `./gradlew :neoforge:runClient` | NeoForge game client with Cobblemon and Day's Work |
 | `./gradlew :fabric:runServer` | Fabric dedicated server (same for `:neoforge:runServer`) |
 
 These use the oldest supported Cobblemon (`cobblemon_version` in `gradle.properties`). Add
@@ -76,11 +76,11 @@ These use the oldest supported Cobblemon (`cobblemon_version` in `gradle.propert
 `run/` folder, which git ignores. The first server start stops until you accept the EULA in
 `run/eula.txt`.
 
-Dev runs also include the [spark](https://spark.lucko.me/docs) profiler, to measure what Palworks
+Dev runs also include the [spark](https://spark.lucko.me/docs) profiler, to measure what Day's Work
 costs per tick:
 
 - `/spark profiler start`, play for a minute or two, then `/spark profiler stop`. It prints a link
-  to an interactive view; search it for `dev.palworks` to see where Palworks spends time. The link
+  to an interactive view; search it for `dev.dayswork` to see where Day's Work spends time. The link
   uploads the profile to spark's public viewer; add `--save-to-file` to keep it local instead.
 - `/spark profiler start --only-ticks-over 50` records only ticks slower than 50 ms, to catch
   lag spikes.
@@ -104,16 +104,16 @@ There are three kinds, and CI runs all of them on every PR:
 Pull logic into a small class with no world dependency when you can, as `StepRunner`,
 `CarryMode` and `SaplingNames` do, so it can be tested here.
 
-**In-game tests** boot a headless server with Palworks, Cobblemon and the tests (a separate
-`palworks_gametest` mod, never published), run every test, and fail the build if any fail. The
+**In-game tests** boot a headless server with Day's Work, Cobblemon and the tests (a separate
+`dayswork_gametest` mod, never published), run every test, and fail the build if any fail. The
 same test classes run on both loaders, and CI runs them on both: they live in
 `common/src/gametest` (which `common` itself doesn't compile), and each loader's `gametest` source
 set compiles them with its own registration on top (Fabric's `fabric-gametest` entrypoint;
-NeoForge's `PalworksGameTestsNeoForge` in `neoforge/src/gametest`). Each test builds its own
+NeoForge's `DaysWorkGameTestsNeoForge` in `neoforge/src/gametest`). Each test builds its own
 scene, in an empty 8x8x8 area (`Templates.EMPTY`) or a 16x24x16 one for full-size trees
 (`Templates.ARENA`), and checks the result:
 
-- `TreeGameTests`, `CropGameTests`, `JobGameTests`: Palworks' world logic against real blocks
+- `TreeGameTests`, `CropGameTests`, `JobGameTests`: Day's Work's world logic against real blocks
   (what counts as a tree, what a harvest drops, whether a job is still there...). `Scenes` has
   helpers for floors, trees and counting dropped items.
 - `WorkerGameTests`: real Pokémon (`Workers.sendOut`) finding and doing jobs end to end.
@@ -121,7 +121,7 @@ scene, in an empty 8x8x8 area (`Templates.EMPTY`) or a 16x24x16 one for full-siz
   chopped by real lumberjacks of different sizes.
 
 **Client code** (the screens, the HUD, and the three client mixins in
-`palworks-common.mixins.json`) is run by no test: every test runs on a server. The compiler
+`dayswork-common.mixins.json`) is run by no test: every test runs on a server. The compiler
 does check each mixin against Cobblemon (a field or method one names that isn't there fails the
 build, and CI compiles against each supported Cobblemon), but that client code still works needs
 a look in `runClient`.
@@ -137,7 +137,7 @@ anything timed in real (wall-clock) milliseconds in code you want to test this w
 
 Add a new GameTest class to `Templates.TEST_CLASSES` (NeoForge) and to
 `entrypoints."fabric-gametest"` in `fabric/src/gametest/resources/fabric.mod.json` (Fabric). The
-test areas are `.nbt` structures in `common/src/gametest/resources/data/palworks_gametest/structure/`,
+test areas are `.nbt` structures in `common/src/gametest/resources/data/dayswork_gametest/structure/`,
 written by `common/src/gametest/make_structures.py`; add a size there and run it again.
 A GameTest that never fails isn't testing anything: when adding one, briefly break the behavior
 it covers and check that it fails.
@@ -174,7 +174,7 @@ run never uploads anything: it points spark's upload address at a port nothing l
 only fails if the workers barely worked (or, at night, few were asleep at midnight, or the wild
 Pokémon were gone), since then the timings would mean nothing.
 
-It's its own mod (`palworks_stress`, never published) with its own runs, so nothing else adds to
+It's its own mod (`dayswork_stress`, never published) with its own runs, so nothing else adds to
 the load: `fabric/src/stress` and `neoforge/src/stress` register just it. On NeoForge the in-game
 test mod is loaded too (the stress test uses its helpers, and its mixin for mock players), but
 none of its tests run.
@@ -200,20 +200,20 @@ in-game check: use the dev runs above, or a normal Minecraft instance with the b
   introducing new patterns.
 - **Keep changes surgical.** Touch only what the change requires; don't refactor unrelated
   code in the same PR. (Formatting is automatic; see [Formatting and linting](#formatting-and-linting).)
-- **Namespaced keys.** Persistent data and identifiers are namespaced `palworks:*`.
-- **Logging levels.** Log through `Palworks.LOGGER` with SLF4J `{}` placeholders:
+- **Namespaced keys.** Persistent data and identifiers are namespaced `dayswork:*`.
+- **Logging levels.** Log through `DaysWork.LOGGER` with SLF4J `{}` placeholders:
   - `debug` for job-level events (assigned, completed, chopped...). Dev runs on both loaders
     write these to `run/logs/debug.log`, and so does NeoForge in production.
   - `trace` for per-tick or per-block detail (the chunk scan, tree checks, a worker's every
-    tick). It's off by default; wrap each call in `if (Palworks.LOGGER.isTraceEnabled())` (lint
+    tick). It's off by default; wrap each call in `if (DaysWork.LOGGER.isTraceEnabled())` (lint
     checks this) so its arguments aren't built for nothing. To see it, add
     `-Dfabric.log.debug.level=trace` (Fabric) or `-Dforge.logging.debugFile.level=trace`
     (NeoForge) to the run's JVM arguments.
   - `info` and above for what a server admin should always see.
 - **Seeing what workers do in game** (op commands, only in development runs: `runClient`,
-  `runServer` and the in-game tests; a released jar has just `/palworks worker enable|disable`,
-  `suitability` and `config`, see `PalworksCommands`):
-  - `/palworks debug` toggles worker debugging for you. It posts job activity (assignments,
+  `runServer` and the in-game tests; a released jar has just `/dayswork worker enable|disable`,
+  `suitability` and `config`, see `DaysWorkCommands`):
+  - `/dayswork debug` toggles worker debugging for you. It posts job activity (assignments,
     completions) in chat, and shows every worker within 48 blocks in the world: its job icon and a
     label like `chop_tree · walking` above its head (through walls), the path it's walking, and a
     box around its job's block. Colours: yellow walking, green working, grey paused, red off, white
@@ -229,12 +229,12 @@ in-game check: use the dev runs above, or a normal Minecraft instance with the b
       now), each with a dark red box.
 
     Lines about something going wrong are red, and so is a path that doesn't reach its job.
-  - `/palworks inspect worker` and `/palworks jobs` dump the nearest worker's state and the job pool;
-    `/palworks worker inventory|openinv|clearinv|clear` look into or empty the nearest worker's
+  - `/dayswork inspect worker` and `/dayswork jobs` dump the nearest worker's state and the job pool;
+    `/dayswork worker inventory|openinv|clearinv|clear` look into or empty the nearest worker's
     inventory, or drop every worker's job.
-  - `/palworks sleep` makes the nearest owned Pokémon drowsy now (in its resting hours), as
+  - `/dayswork sleep` makes the nearest owned Pokémon drowsy now (in its resting hours), as
     Cobblemon does, to try beds without waiting.
-  - `/palworks testarea` builds a flat test area from where you stand, east and south (about
+  - `/dayswork testarea` builds a flat test area from where you stand, east and south (about
     62 x 94 blocks; everything in it is cleared first). Its sections are:
     - smelting: a furnace, a blast furnace and a smoker with input but no fuel;
     - crops: one of each vanilla crop, Cobblemon crop, root (hanging from a little arch) and berry
@@ -263,7 +263,7 @@ players see or can set up, update the page for it in the same PR.
   skills they give) and `<!-- generated:skill-table -->` (each work skill, its types and its page).
 - **`./gradlew :common:generateWiki`** builds the whole wiki into `build/wiki/` to look at. It fails
   on a link to a page or heading that isn't there, or an unknown marker. The generator is
-  `common/src/test/java/dev/palworks/wiki/`.
+  `common/src/test/java/dev/dayswork/wiki/`.
 - **CI** (`.github/workflows/wiki.yml`) builds it on PRs that touch it (download the `wiki` artifact
   to look at it) and, on `main`, replaces the GitHub wiki with it. Edits made in GitHub's wiki
   editor are overwritten.
