@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part_x=0,part_z=0": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=0,part_z=1": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=0,part_z=2": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=1,part_z=0": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=1,part_z=1": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=1,part_z=2": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=2,part_z=0": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=2,part_z=1": {
+      "model": "dayswork:block/straw_bed"
+    },
+    "part_x=2,part_z=2": {
+      "model": "dayswork:block/straw_bed"
+    }
+  }
+}

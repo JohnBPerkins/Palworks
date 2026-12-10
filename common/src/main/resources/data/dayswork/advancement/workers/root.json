@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "cobblemon:poke_ball"
+    },
+    "title": {
+      "translate": "advancements.dayswork.root.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/packed_mud.png"
+  },
+  "criteria": {
+    "working": {
+      "trigger": "dayswork:workers",
+      "conditions": {
+        "min": 1
+      }
+    }
+  }
+}

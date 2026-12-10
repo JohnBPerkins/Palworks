@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Boot a real dedicated server with Palworks and check that it starts and stops cleanly.
+# Boot a real dedicated server with Day's Work and check that it starts and stops cleanly.
 #
 # Usage: boot_server.sh <fabric|neoforge> <server-dir>
-#   <server-dir>/mods must already hold Palworks, Cobblemon and Cobblemon's dependencies.
+#   <server-dir>/mods must already hold Day's Work, Cobblemon and Cobblemon's dependencies.
 # Environment:
 #   MINECRAFT_VERSION                                    always
 #   FABRIC_LOADER_VERSION, FABRIC_INSTALLER_VERSION      for fabric
 #   NEOFORGE_VERSION                                     for neoforge
 #   BOOT_TIMEOUT    seconds to wait for startup (default 600)
 #
-# Fails if the server doesn't finish starting, Palworks doesn't initialise, a mixin fails to apply,
+# Fails if the server doesn't finish starting, Day's Work doesn't initialise, a mixin fails to apply,
 # mod loading reports an error, a crash report is written, or the server doesn't stop cleanly.
-# After startup it spawns a Pokemon so Pokemon entity classes (and Palworks' mixin into them) load.
+# After startup it spawns a Pokemon so Pokemon entity classes (and Day's Work's mixin into them) load.
 set -euo pipefail
 
 loader=$1
@@ -38,7 +38,7 @@ case "$loader" in
         "https://meta.fabricmc.net/v2/versions/loader/$MINECRAFT_VERSION/$FABRIC_LOADER_VERSION/$FABRIC_INSTALLER_VERSION/server/jar"
     fi
     server_cmd=(java -Xmx3G -jar fabric-server-launch.jar nogui)
-    init_marker="Palworks initialized!"
+    init_marker="Day's Work initialized!"
     ;;
   neoforge)
     if [ ! -f run.sh ]; then
@@ -64,7 +64,7 @@ case "$loader" in
     fi
     echo "-Xmx3G" > user_jvm_args.txt
     server_cmd=(bash run.sh nogui)
-    init_marker="Palworks initialized!"
+    init_marker="Day's Work initialized!"
     ;;
   *)
     echo "Unknown loader: $loader" >&2
@@ -136,10 +136,10 @@ exit_code=0
 wait "$server_pid" || exit_code=$?
 
 # --- Check the log ---
-grep -qF "$init_marker" server.log || fail "Palworks didn't initialise (no \"$init_marker\" in the log)."
+grep -qF "$init_marker" server.log || fail "Day's Work didn't initialise (no \"$init_marker\" in the log)."
 
 problems=$(grep -nE \
-  'Mixin (apply|transformation).*failed|MixinApplyError|InvalidInjectionException|InjectionError|MixinTransformerError|Mod loading has failed|Incompatible mods found|Missing or unsupported mandatory dependencies|---- Minecraft Crash Report ----|[Ee]xception.*palworks|palworks.*[Ee]xception' \
+  'Mixin (apply|transformation).*failed|MixinApplyError|InvalidInjectionException|InjectionError|MixinTransformerError|Mod loading has failed|Incompatible mods found|Missing or unsupported mandatory dependencies|---- Minecraft Crash Report ----|[Ee]xception.*dayswork|dayswork.*[Ee]xception' \
   server.log || true)
 if [ -n "$problems" ]; then
   echo "$problems" | head -n 20
@@ -155,5 +155,5 @@ fi
 if [ "$spawned" = no ]; then
   echo "::warning title=Server boot ($loader)::Couldn't confirm a Pokemon spawned, so the Pokemon entity mixin may not have been exercised."
 fi
-summary "✅ **$loader:** started ($startup), Palworks initialised, Pokémon spawned: $spawned, stopped cleanly."
+summary "✅ **$loader:** started ($startup), Day's Work initialised, Pokémon spawned: $spawned, stopped cleanly."
 echo "Boot test passed."

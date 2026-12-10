@@ -147,8 +147,8 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          fabric="fabric/build/libs/palworks-fabric-$VERSION.jar"
-          neoforge="neoforge/build/libs/palworks-neoforge-$VERSION.jar"
+          fabric="fabric/build/libs/dayswork-fabric-$VERSION.jar"
+          neoforge="neoforge/build/libs/dayswork-neoforge-$VERSION.jar"
           for jar in "$fabric" "$neoforge"; do
             if [ ! -f "$jar" ]; then
               echo "::error::Expected $jar was not built."
@@ -266,7 +266,7 @@ jobs:
           fi
           gh release create "v$VERSION" "$FABRIC_JAR" "$NEOFORGE_JAR" \
             --target "$GITHUB_SHA" \
-            --title "Palworks $VERSION" \
+            --title "Day's Work $VERSION" \
             --notes-file release-notes.md \
             "${flags[@]}"
 
@@ -334,8 +334,8 @@ jobs:
           modrinth-token: ${{ matrix.site == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
           curseforge-id: ${{ matrix.site == 'curseforge' && vars.CURSEFORGE_PROJECT_ID || '' }}
           curseforge-token: ${{ matrix.site == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
-          files: release-files/palworks-${{ matrix.loader }}-${{ needs.release.outputs.version }}.jar
-          name: Palworks ${{ needs.release.outputs.version }} (${{ matrix.loader_name }})
+          files: release-files/dayswork-${{ matrix.loader }}-${{ needs.release.outputs.version }}.jar
+          name: Day's Work ${{ needs.release.outputs.version }} (${{ matrix.loader_name }})
           version: ${{ needs.release.outputs.version }}+${{ matrix.loader }}
           version-type: ${{ inputs.channel }}
           changelog-file: release-files/release-notes.md

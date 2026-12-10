@@ -1,4 +1,4 @@
-"""Writes the worker beds' models and blockstates (assets/palworks): a nest, a soft rim of the
+"""Writes the worker beds' models and blockstates (assets/dayswork): a nest, a soft rim of the
 bed's own stuff round a lower cushion.
 
 A bed is 1, 2 by 2 or 3 by 3 blocks. Each block of it is drawn by one of a few part models, by
@@ -22,7 +22,7 @@ import json
 import os
 
 HERE = os.path.dirname(__file__)
-ASSETS = os.path.join(HERE, "resources", "assets", "palworks")
+ASSETS = os.path.join(HERE, "resources", "assets", "dayswork")
 
 COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
            "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"]
@@ -161,19 +161,19 @@ def main():
             bed = f"{PREFIX[size]}{name}_bed"
             for suffix in parts:
                 write(f"models/block/{bed}{suffix}.json",
-                      {"parent": f"palworks:block/template_{PREFIX[size]}bed{suffix}", "textures": textures})
+                      {"parent": f"dayswork:block/template_{PREFIX[size]}bed{suffix}", "textures": textures})
             variants = {}
             # Every state has a model, those no bed of this size has too (as its nearest part)
             for x in range(MAX_SIZE):
                 for z in range(MAX_SIZE):
                     suffix, turn = part_for(size, min(x, size - 1), min(z, size - 1))
-                    model = {"model": f"palworks:block/{bed}{suffix}"}
+                    model = {"model": f"dayswork:block/{bed}{suffix}"}
                     if turn:
                         model.update({"y": turn, "uvlock": True})
                     variants[f"part_x={x},part_z={z}"] = model
             write(f"blockstates/{bed}.json", {"variants": variants})
             write(f"models/item/{bed}.json",
-                  {"parent": f"palworks:item/template_{PREFIX[size]}bed", "textures": textures})
+                  {"parent": f"dayswork:item/template_{PREFIX[size]}bed", "textures": textures})
 
 
 if __name__ == "__main__":

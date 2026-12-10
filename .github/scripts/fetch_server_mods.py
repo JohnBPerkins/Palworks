@@ -1,7 +1,7 @@
-"""Download Cobblemon and the mods it requires, plus Palworks's own required mods (--require), from
+"""Download Cobblemon and the mods it requires, plus Day's Work's own required mods (--require), from
 Modrinth, for the CI server boot test.
 
-These are the same jars players install, so the boot test runs Palworks against real releases.
+These are the same jars players install, so the boot test runs Day's Work against real releases.
 Every download is checked against the SHA-512 that Modrinth publishes for the file. Network
 hiccups (a dropped connection, a timeout, Modrinth busy or briefly down) are retried a few times,
 waiting longer each time, so one doesn't fail the boot test; so is a download whose SHA-512 doesn't
@@ -13,7 +13,7 @@ Usage:
 
 --pin SLUG=VERSION picks an exact version of a dependency (matched against the Modrinth version
 number); other required dependencies use their newest version for the loader and game version.
---require SLUG also downloads a mod Palworks itself requires (newest, unless pinned), if Cobblemon
+--require SLUG also downloads a mod Day's Work itself requires (newest, unless pinned), if Cobblemon
 didn't already bring it.
 """
 
@@ -164,7 +164,7 @@ def main() -> None:
         if slug in fetched:
             continue
         version = newest(slug, args.loader, args.minecraft, pins)
-        print(f"Required by Palworks: {slug} {version['version_number']}")
+        print(f"Required by Day's Work: {slug} {version['version_number']}")
         download(version, args.dest)
 
 

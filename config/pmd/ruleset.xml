@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ruleset name="Palworks"
+<ruleset name="Day's Work"
          xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
     <description>
-        PMD rules for Palworks: the error prone, best practices, multithreading and performance
+        PMD rules for Day's Work: the error prone, best practices, multithreading and performance
         categories. A rule is configured for Minecraft (below) where that's possible, and excluded
         only where following it would make the code worse; each exclusion says why.
         Formatting is spotless's job (palantir-java-format), not PMD's.

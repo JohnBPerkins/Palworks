@@ -26,7 +26,7 @@ def escape_annotation(text: str) -> str:
 
 
 def source_path(classname: str) -> str | None:
-    # dev.palworks.job.JobTypeTest -> <module>/src/test/java/dev/palworks/job/JobTypeTest.java
+    # dev.dayswork.job.JobTypeTest -> <module>/src/test/java/dev/dayswork/job/JobTypeTest.java
     # (GameTest cases have no Java class name, so they get no file annotation)
     if ":" in classname:
         return None

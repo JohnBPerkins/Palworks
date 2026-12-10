@@ -30,7 +30,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'palworks'
+rootProject.name = 'dayswork'
 
 include 'common'
 include 'fabric'

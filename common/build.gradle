@@ -3,7 +3,7 @@ architectury {
 }
 
 loom {
-    accessWidenerPath = file("src/main/resources/palworks.accesswidener")
+    accessWidenerPath = file("src/main/resources/dayswork.accesswidener")
 }
 
 dependencies {
@@ -57,14 +57,14 @@ tasks.register('generateWiki', JavaExec) {
     inputs.dir(pages)
     outputs.dir(out)
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'dev.palworks.wiki.WikiGenerator'
+    mainClass = 'dev.dayswork.wiki.WikiGenerator'
     argumentProviders.add({
         [wikiCobblemon.singleFile.path, rootProject.wiki_cobblemon_version, pages.path, out.get().asFile.path]
     } as CommandLineArgumentProvider)
 }
 
 // The reference library's generated lists, for checking work skills: every Pokémon and form with
-// its levels (generatePokemonList, dev.palworks.wiki.PokemonList) and every job type with the skill
+// its levels (generatePokemonList, dev.dayswork.wiki.PokemonList) and every job type with the skill
 // it needs (generateJobList, JobList). Some of their columns are filled in by hand, which
 // regenerating keeps. They go to .claude/.references/data/ in the main checkout, even when run from a
 // worktree: the library is gitignored and lives only there. -P<property>=<file> writes one elsewhere.
@@ -92,7 +92,7 @@ tasks.register('generatePokemonList', JavaExec) {
     inputs.files(wikiCobblemon)
     outputs.upToDateWhen { false } // it reads and rewrites the same file
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'dev.palworks.wiki.PokemonList'
+    mainClass = 'dev.dayswork.wiki.PokemonList'
     argumentProviders.add({
         [wikiCobblemon.singleFile.path, referenceList('pokemonList', 'pokemon-work-skills.csv')]
     } as CommandLineArgumentProvider)
@@ -103,6 +103,6 @@ tasks.register('generateJobList', JavaExec) {
     description = 'Lists every job type with the work skill it needs, into the reference library.'
     outputs.upToDateWhen { false } // it reads and rewrites the same file
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'dev.palworks.wiki.JobList'
+    mainClass = 'dev.dayswork.wiki.JobList'
     argumentProviders.add({ [referenceList('jobList', 'job-types.csv')] } as CommandLineArgumentProvider)
 }

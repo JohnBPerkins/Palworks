@@ -1,0 +1,25 @@
+{
+  "parent": "dayswork:workers/fired_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "translate": "advancements.dayswork.brewmaster.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.brewmaster.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "fuel_brewing_stand"
+        ]
+      }
+    }
+  }
+}

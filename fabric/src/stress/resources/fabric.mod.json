@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "palworks_stress",
+  "id": "dayswork_stress",
   "version": "1.0.0",
-  "name": "Palworks Stress Test",
-  "description": "Palworks's stress test (common/src/stress), shared with NeoForge. Dev runs only (./gradlew :fabric:runStressTest); never published.",
+  "name": "Day's Work Stress Test",
+  "description": "Day's Work's stress test (common/src/stress), shared with NeoForge. Dev runs only (./gradlew :fabric:runStressTest); never published.",
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "dev.palworks.stress.StressGameTests"
+      "dev.dayswork.stress.StressGameTests"
     ]
   },
   "depends": {
-    "palworks": "*",
+    "dayswork": "*",
     "fabric-gametest-api-v1": "*",
     "spark": "*"
   }

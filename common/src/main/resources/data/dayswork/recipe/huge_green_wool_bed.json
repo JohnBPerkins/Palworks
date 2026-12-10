@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "wool_bed",
+  "pattern": [
+    "BBB",
+    "BBB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "dayswork:green_wool_bed"
+    }
+  },
+  "result": {
+    "id": "dayswork:huge_green_wool_bed",
+    "count": 1
+  }
+}

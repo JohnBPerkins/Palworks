@@ -1,8 +1,0 @@
-{
-  "parent": "palworks:block/template_huge_bed_edge",
-  "textures": {
-    "side": "minecraft:block/hay_block_side",
-    "top": "minecraft:block/hay_block_top",
-    "inner": "minecraft:block/hay_block_top"
-  }
-}

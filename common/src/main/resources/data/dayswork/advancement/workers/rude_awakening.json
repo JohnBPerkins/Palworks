@@ -1,0 +1,24 @@
+{
+  "parent": "dayswork:workers/sweet_dreams",
+  "display": {
+    "icon": {
+      "id": "minecraft:wooden_sword"
+    },
+    "title": {
+      "translate": "advancements.dayswork.rude_awakening.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.rude_awakening.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "woke": {
+      "trigger": "dayswork:worker_event",
+      "conditions": {
+        "event": "woke_a_worker"
+      }
+    }
+  }
+}

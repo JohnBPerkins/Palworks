@@ -2,21 +2,21 @@ modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "MIT"
 
-# Palworks's stress test, shared with Fabric (common/src/stress).
+# Day's Work's stress test, shared with Fabric (common/src/stress).
 # Dev runs only (./gradlew :neoforge:runStressTest); never published.
 [[mods]]
-modId = "palworks_stress"
+modId = "dayswork_stress"
 version = "1.0.0"
-displayName = "Palworks Stress Test"
+displayName = "Day's Work Stress Test"
 
-[[dependencies.palworks_stress]]
-modId = "palworks"
+[[dependencies.dayswork_stress]]
+modId = "dayswork"
 type = "required"
 versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.palworks_stress]]
+[[dependencies.dayswork_stress]]
 modId = "spark"
 type = "required"
 versionRange = "*"

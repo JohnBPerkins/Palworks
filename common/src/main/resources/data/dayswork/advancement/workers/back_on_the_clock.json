@@ -1,0 +1,23 @@
+{
+  "parent": "dayswork:workers/walkout",
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.dayswork.back_on_the_clock.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.back_on_the_clock.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "back": {
+      "trigger": "dayswork:worker_event",
+      "conditions": {
+        "event": "back_to_work"
+      }
+    }
+  }
+}

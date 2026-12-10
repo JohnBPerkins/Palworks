@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "part_x=0,part_z=0": {
+      "model": "dayswork:block/huge_purple_wool_bed_corner"
+    },
+    "part_x=0,part_z=1": {
+      "model": "dayswork:block/huge_purple_wool_bed_edge",
+      "y": 270,
+      "uvlock": true
+    },
+    "part_x=0,part_z=2": {
+      "model": "dayswork:block/huge_purple_wool_bed_corner",
+      "y": 270,
+      "uvlock": true
+    },
+    "part_x=1,part_z=0": {
+      "model": "dayswork:block/huge_purple_wool_bed_edge"
+    },
+    "part_x=1,part_z=1": {
+      "model": "dayswork:block/huge_purple_wool_bed_middle"
+    },
+    "part_x=1,part_z=2": {
+      "model": "dayswork:block/huge_purple_wool_bed_edge",
+      "y": 180,
+      "uvlock": true
+    },
+    "part_x=2,part_z=0": {
+      "model": "dayswork:block/huge_purple_wool_bed_corner",
+      "y": 90,
+      "uvlock": true
+    },
+    "part_x=2,part_z=1": {
+      "model": "dayswork:block/huge_purple_wool_bed_edge",
+      "y": 90,
+      "uvlock": true
+    },
+    "part_x=2,part_z=2": {
+      "model": "dayswork:block/huge_purple_wool_bed_corner",
+      "y": 180,
+      "uvlock": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "dayswork:workers/day_one",
+  "display": {
+    "icon": {
+      "id": "minecraft:barrel"
+    },
+    "title": {
+      "translate": "advancements.dayswork.small_business.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.small_business.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "working": {
+      "trigger": "dayswork:workers",
+      "conditions": {
+        "min": 5
+      }
+    }
+  }
+}

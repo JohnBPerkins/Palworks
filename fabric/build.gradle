@@ -8,7 +8,7 @@ architectury {
 }
 
 loom {
-    accessWidenerPath = project(":common").file("src/main/resources/palworks.accesswidener")
+    accessWidenerPath = project(":common").file("src/main/resources/dayswork.accesswidener")
 }
 
 configurations {
@@ -36,11 +36,11 @@ configurations {
 }
 
 // Dev runs (runClient/runServer): common's jar holds the access widener, mixins and assets, so it
-// has to be part of the palworks mod. Without this, Fabric Loader loads it as a separate nameless
-// mod and palworks crashes with "Missing classTweaker file palworks.accesswidener".
+// has to be part of the dayswork mod. Without this, Fabric Loader loads it as a separate nameless
+// mod and dayswork crashes with "Missing classTweaker file dayswork.accesswidener".
 loom {
     mods {
-        palworks {
+        dayswork {
             sourceSet sourceSets.main
             modFiles.from(configurations.common)
         }
@@ -98,12 +98,12 @@ remapJar {
 }
 
 // In-game tests (GameTests): src/gametest, a separate mod that's only loaded by this run and never
-// published. `./gradlew :fabric:runGameTest` boots a headless server with Palworks, Cobblemon and
+// published. `./gradlew :fabric:runGameTest` boots a headless server with Day's Work, Cobblemon and
 // the tests, runs them all, and fails the build if any fail. See "Testing" in CONTRIBUTING.
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "palworks_gametest"
+        modId = "dayswork_gametest"
         enableGameTests = true
         enableClientGameTests = false
         eula = true
@@ -124,7 +124,7 @@ loom.runs.matching { it.name == "gameTest" }.configureEach {
 
 // Stress test (see StressGameTests and "Performance" in CONTRIBUTING): 200 workers of many species,
 // with every tick timed and spark profiling, in three scenarios: `dense` (one packed farm), `spread`
-// (40 small bases far apart) and `night` (the packed farm from sunset to sunrise). Its own source set and mod (palworks_stress, never published), so it runs alone,
+// (40 small bases far apart) and `night` (the packed farm from sunset to sunrise). Its own source set and mod (dayswork_stress, never published), so it runs alone,
 // without the in-game tests: Fabric's GameTest API runs every test its mods register. It reuses the
 // in-game tests' helpers (Workers, Scenes), compiled in but not registered.
 // `./gradlew :fabric:runStressTest` runs them all (runStressDense, runStressSpread, runStressNight), each
@@ -144,7 +144,7 @@ sourceSets {
 
 loom {
     mods {
-        palworks_stress {
+        dayswork_stress {
             sourceSet sourceSets.stress
         }
     }
@@ -157,8 +157,8 @@ loom {
                 runDir "build/run/stress/${scenario}"
                 vmArg "-Dfabric-api.gametest"
                 vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("test-results/stress/TEST-${scenario}.xml").get().asFile}"
-                vmArg "-Dpalworks.stress.scenario=${scenario}"
-                vmArg "-Dpalworks.stress.report=${layout.buildDirectory.file("stress/${scenario}.json").get().asFile}"
+                vmArg "-Ddayswork.stress.scenario=${scenario}"
+                vmArg "-Ddayswork.stress.report=${layout.buildDirectory.file("stress/${scenario}.json").get().asFile}"
             }
         }
     }

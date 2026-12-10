@@ -2,22 +2,22 @@ modLoader = "javafml"
 loaderVersion = "[4,)"
 license = "MIT"
 
-# In-game tests for Palworks, shared with Fabric (common/src/gametest).
+# In-game tests for Day's Work, shared with Fabric (common/src/gametest).
 # Dev runs only (./gradlew :neoforge:runGameTest); never published.
 [[mods]]
-modId = "palworks_gametest"
+modId = "dayswork_gametest"
 version = "1.0.0"
-displayName = "Palworks GameTests"
+displayName = "Day's Work GameTests"
 
-[[dependencies.palworks_gametest]]
-modId = "palworks"
+[[dependencies.dayswork_gametest]]
+modId = "dayswork"
 type = "required"
 versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
 
 [[mixins]]
-config = "palworks_gametest.mixins.json"
+config = "dayswork_gametest.mixins.json"
 
 [[mixins]]
-config = "palworks_gametest_common.mixins.json"
+config = "dayswork_gametest_common.mixins.json"

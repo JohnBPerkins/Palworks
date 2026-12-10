@@ -1,0 +1,29 @@
+{
+  "parent": "dayswork:workers/ground_breaking",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond_ore"
+    },
+    "title": {
+      "translate": "advancements.dayswork.rough_diamonds.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.rough_diamonds.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_boulder"
+        ],
+        "blocks": [
+          "minecraft:diamond_ore",
+          "minecraft:deepslate_diamond_ore"
+        ]
+      }
+    }
+  }
+}

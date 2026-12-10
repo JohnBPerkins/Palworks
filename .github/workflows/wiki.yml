@@ -9,10 +9,10 @@ on:
   pull_request:
     paths:
       - "wiki/**"
-      - "common/src/main/resources/data/palworks/palworks/suitability/**"
-      - "common/src/main/resources/assets/palworks/lang/en_us.json"
-      - "common/src/main/java/dev/palworks/suitability/**"
-      - "common/src/test/java/dev/palworks/wiki/**"
+      - "common/src/main/resources/data/dayswork/dayswork/suitability/**"
+      - "common/src/main/resources/assets/dayswork/lang/en_us.json"
+      - "common/src/main/java/dev/dayswork/suitability/**"
+      - "common/src/test/java/dev/dayswork/wiki/**"
       - "common/build.gradle"
       - "gradle.properties"
       - ".github/workflows/wiki.yml"
@@ -20,10 +20,10 @@ on:
     branches: [main]
     paths:
       - "wiki/**"
-      - "common/src/main/resources/data/palworks/palworks/suitability/**"
-      - "common/src/main/resources/assets/palworks/lang/en_us.json"
-      - "common/src/main/java/dev/palworks/suitability/**"
-      - "common/src/test/java/dev/palworks/wiki/**"
+      - "common/src/main/resources/data/dayswork/dayswork/suitability/**"
+      - "common/src/main/resources/assets/dayswork/lang/en_us.json"
+      - "common/src/main/java/dev/dayswork/suitability/**"
+      - "common/src/test/java/dev/dayswork/wiki/**"
       - "common/build.gradle"
       - "gradle.properties"
       - ".github/workflows/wiki.yml"
