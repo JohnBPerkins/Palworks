@@ -1,8 +1,31 @@
 pluginManagement {
     repositories {
-        maven { url = 'https://maven.fabricmc.net/' }
-        maven { url = 'https://maven.architectury.dev/' }
-        maven { url = 'https://files.minecraftforge.net/maven/' }
+        // Each mod-tooling host is asked only for the groups it publishes. Unfiltered, and ahead of
+        // everything else, Forge's Maven (which mirrors much of Maven Central) served nearly every
+        // plugin library (Kotlin, Spotless, Shadow, JGit...), and when it was slow the build failed
+        // on read timeouts for libraries that have nothing to do with Forge.
+        maven {
+            url = 'https://maven.fabricmc.net/'
+            content { includeGroupAndSubgroups 'net.fabricmc' }
+        }
+        maven {
+            url = 'https://maven.architectury.dev/'
+            content {
+                includeGroup 'architectury-plugin' // its plugin marker
+                includeGroupAndSubgroups 'dev.architectury'
+                includeGroupAndSubgroups 'com.mojang'
+            }
+        }
+        maven {
+            url = 'https://files.minecraftforge.net/maven/'
+            content {
+                includeGroupAndSubgroups 'net.minecraftforge'
+                includeGroupAndSubgroups 'de.oceanlabs.mcp'
+            }
+        }
+        // The plugins' own libraries. Asked directly: the Plugin Portal only redirects to Maven
+        // Central for them, and a repository named here is switched to the mirror on CI (below).
+        mavenCentral()
         gradlePluginPortal()
     }
 }
@@ -12,3 +35,22 @@ rootProject.name = 'palworks'
 include 'common'
 include 'fabric'
 include 'neoforge'
+
+// On CI, Maven Central is fetched from Google's mirror of it. Maven Central rate-limits the shared
+// IP addresses of GitHub's runners (HTTP 429 "Too Many Requests"), and Gradle retried for up to 18
+// minutes before failing the job; the mirror serves the same artifacts without that limit. Only
+// where the CI environment variable is set (GitHub Actions sets it), so local builds are unchanged.
+// Every repository pointing at Maven Central is switched: the plugins' (above), the projects', and
+// ones plugins add later.
+if (System.getenv('CI')) {
+    def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    def useMirror = { MavenArtifactRepository repo ->
+        if (repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+            repo.url = centralMirror
+        }
+    }
+    pluginManagement.repositories.withType(MavenArtifactRepository).configureEach(useMirror)
+    gradle.allprojects {
+        repositories.withType(MavenArtifactRepository).configureEach(useMirror)
+    }
+}
