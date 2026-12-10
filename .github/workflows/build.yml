@@ -87,7 +87,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: palworks-jars
+          name: dayswork-jars
           path: |
             fabric/build/libs/*.jar
             neoforge/build/libs/*.jar
@@ -134,7 +134,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # In-game tests: boots a headless dev server with Palworks, Cobblemon and the GameTests
+  # In-game tests: boots a headless dev server with Day's Work, Cobblemon and the GameTests
   # (common/src/gametest), and runs them: real worlds, real blocks, real Pokémon doing jobs. The
   # same tests on both loaders, so loader-specific behaviour (networking, events, mixins) is covered,
   # and at both ends of the supported Cobblemon range, compiled and run against each, so Cobblemon
@@ -330,10 +330,10 @@ jobs:
             echo "neoforge=$(prop neoforge_version)"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Download Palworks jars
+      - name: Download Day's Work jars
         uses: actions/download-artifact@v8
         with:
-          name: palworks-jars
+          name: dayswork-jars
           path: artifacts
 
       # The installed server (loader, libraries, vanilla server jar) only depends on these versions.
@@ -356,14 +356,14 @@ jobs:
           FABRIC_API: ${{ steps.versions.outputs.fabric_api }}
         run: |
           rm -rf server/mods && mkdir -p server/mods
-          mapfile -t jars < <(find "artifacts/$LOADER/build/libs" -name "palworks-$LOADER-*.jar" \
+          mapfile -t jars < <(find "artifacts/$LOADER/build/libs" -name "dayswork-$LOADER-*.jar" \
             ! -name '*-sources.jar' ! -name '*-dev-shadow.jar')
           if [ "${#jars[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one Palworks $LOADER jar, found: ${jars[*]:-none}"
+            echo "::error::Expected exactly one Day's Work $LOADER jar, found: ${jars[*]:-none}"
             exit 1
           fi
           cp "${jars[0]}" server/mods/
-          echo "Palworks: $(basename "${jars[0]}")"
+          echo "Day's Work: $(basename "${jars[0]}")"
           pins=()
           if [ "$LOADER" = fabric ]; then
             pins+=(--pin "fabric-api=$FABRIC_API")

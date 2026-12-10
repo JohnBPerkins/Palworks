@@ -1,0 +1,28 @@
+{
+  "parent": "dayswork:workers/reap_what_you_sow",
+  "display": {
+    "icon": {
+      "id": "minecraft:sugar_cane"
+    },
+    "title": {
+      "translate": "advancements.dayswork.tall_order.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.tall_order.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "harvest_sugar_cane",
+          "harvest_cactus",
+          "harvest_bamboo",
+          "harvest_kelp"
+        ]
+      }
+    }
+  }
+}

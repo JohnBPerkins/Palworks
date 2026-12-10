@@ -1,0 +1,26 @@
+{
+  "parent": "dayswork:workers/day_one",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_wart"
+    },
+    "title": {
+      "translate": "advancements.dayswork.wart_and_all.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.wart_and_all.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "harvest_crops"
+        ],
+        "skill": "nether"
+      }
+    }
+  }
+}

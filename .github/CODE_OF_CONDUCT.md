@@ -2,7 +2,7 @@
 
 ## Our pledge
 
-We want Palworks to be a welcoming, friendly, and harassment-free project for everyone,
+We want Day's Work to be a welcoming, friendly, and harassment-free project for everyone,
 regardless of experience level or background. Maintainers and contributors are expected to treat
 each other with respect and good faith.
 

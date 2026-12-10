@@ -1,31 +1,31 @@
 {
   "schemaVersion": 1,
-  "id": "palworks",
+  "id": "dayswork",
   "version": "${version}",
-  "name": "Palworks",
+  "name": "Cobblemon: Day's Work",
   "description": "Turns your Cobblemon Pokémon into workers. Send one out and it finds jobs nearby on its own: lighting furnaces, planting and harvesting crops, chopping trees, and carrying items to your chests.",
   "authors": [
     "JohnBPerkins"
   ],
   "contact": {
-    "homepage": "https://github.com/JohnBPerkins/Palworks",
-    "sources": "https://github.com/JohnBPerkins/Palworks",
-    "issues": "https://github.com/JohnBPerkins/Palworks/issues"
+    "homepage": "https://github.com/JohnBPerkins/cobblemon-days-work",
+    "sources": "https://github.com/JohnBPerkins/cobblemon-days-work",
+    "issues": "https://github.com/JohnBPerkins/cobblemon-days-work/issues"
   },
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.palworks.fabric.PalworksFabric"
+      "dev.dayswork.fabric.DaysWorkFabric"
     ],
     "client": [
-      "dev.palworks.fabric.PalworksFabricClient"
+      "dev.dayswork.fabric.DaysWorkFabricClient"
     ]
   },
   "mixins": [
-    "palworks-common.mixins.json"
+    "dayswork-common.mixins.json"
   ],
-  "accessWidener": "palworks.accesswidener",
+  "accessWidener": "dayswork.accesswidener",
   "depends": {
     "fabricloader": ">=0.17.2",
     "minecraft": "~1.21.1",

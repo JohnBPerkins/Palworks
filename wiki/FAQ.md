@@ -40,4 +40,4 @@ safe. One that was chopped was likely made only of logs, with natural leaves lef
 
 ## Does it work on servers?
 
-Yes. Palworks goes on the server and every player's game, along with Cobblemon.
+Yes. Day's Work goes on the server and every player's game, along with Cobblemon.

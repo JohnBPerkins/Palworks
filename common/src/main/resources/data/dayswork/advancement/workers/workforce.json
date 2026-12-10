@@ -1,0 +1,23 @@
+{
+  "parent": "dayswork:workers/small_business",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.dayswork.workforce.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.workforce.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "working": {
+      "trigger": "dayswork:workers",
+      "conditions": {
+        "min": 15
+      }
+    }
+  }
+}

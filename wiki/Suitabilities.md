@@ -1,7 +1,7 @@
 # Suitabilities
 
 A **work skill** is a kind of work a Pokémon can do, at a **level** from 1 to 5. (The datapack
-files and the `/palworks suitability` command call it a suitability: it's the same thing.) A
+files and the `/dayswork suitability` command call it a suitability: it's the same thing.) A
 Pokémon gets work skills from its **types**, and some species get extra ones. A Pokémon can only
 take a [job](Jobs), a single piece of work such as lighting one furnace, if it has that job's work
 skill.
@@ -72,7 +72,7 @@ A Pokémon's level for a job (1 to 5) comes from how strong it is: its **base st
 - **From a species entry:** the level its stats give, whatever its earlier forms were. Kingambit
   chops at 4. A datapack can give a species a level or more above that (see
   [Datapacks and Tags](Datapacks-and-Tags#work-skills)).
-- An admin can set a species' level outright in game with `/palworks suitability set` (see
+- An admin can set a species' level outright in game with `/dayswork suitability set` (see
   [Commands](Commands)).
 
 A Pokémon's level only changes as it evolves or changes form, not as it levels up.

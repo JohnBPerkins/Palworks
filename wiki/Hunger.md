@@ -1,12 +1,12 @@
 # Hunger and Troughs
 
-A worker's hunger is its Cobblemon **fullness**, the bar on its summary screen: Palworks adds no
+A worker's hunger is its Cobblemon **fullness**, the bar on its summary screen: Day's Work adds no
 stat of its own.
 
-- **While its work is on**, Cobblemon's own drain of its fullness is paused, and Palworks drains
+- **While its work is on**, Cobblemon's own drain of its fullness is paused, and Day's Work drains
   it instead: a point for every 20 units of work it does (a crop harvested, a seed planted, a trip
   made...), and a quarter of its bar over each Minecraft day. With its work off, or back in its
-  ball, it's a normal Cobblemon Pokémon again, and Palworks doesn't touch its fullness.
+  ball, it's a normal Cobblemon Pokémon again, and Day's Work doesn't touch its fullness.
 - **When it's below half full** it walks to the nearest **trough** with feed and eats, a point at
   a time, until it's half full. The other half is left for you to feed by hand (see below). Eating
   from a trough only fills it up; the food's own effects (EVs, friendship, healing) don't happen.
@@ -16,7 +16,7 @@ stat of its own.
 - **With no fullness left** it works and walks at three quarters of its speed, with a half hunger
   shank over its head, until it eats. It never stops working.
 - **A slowed worker** (out of food, Tired, or both: a quarter off for each, so half speed with
-  both) is slow at everything. It walks slower, its legs too, whether Palworks or Cobblemon is
+  both) is slow at everything. It walks slower, its legs too, whether Day's Work or Cobblemon is
   moving it, on its way to eat or sleep as well. Its moves play at their usual speed, landing just
   as the work happens; the time it loses goes into one pause before a move, every few jobs at
   three quarters speed, before every move and longer the slower it is. In the pause the icons over
@@ -71,10 +71,10 @@ more friendship. Flavour berries such as Razz and Pinap can't be fed by hand at 
 
 ## Datapacks
 
-Troughs also take the items in the `palworks:trough_food` item tag (by default Cobblemon's berries
-and Aprijuices, and raw chicken), and never the items in `palworks:not_trough_food` (by default Cobblemon's
+Troughs also take the items in the `dayswork:trough_food` item tag (by default Cobblemon's berries
+and Aprijuices, and raw chicken), and never the items in `dayswork:not_trough_food` (by default Cobblemon's
 evolution and held items). Datapacks can add to either tag, and set how much feed an item is worth
-in `data/<namespace>/palworks/trough_food/<name>.json` (anything not listed is worth what's above):
+in `data/<namespace>/dayswork/trough_food/<name>.json` (anything not listed is worth what's above):
 
 ```json
 {

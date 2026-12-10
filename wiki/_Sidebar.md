@@ -22,6 +22,6 @@
 - [FAQ](FAQ)
 
 **Project**
-- [Source code](https://github.com/JohnBPerkins/Palworks)
-- [Report a bug](https://github.com/JohnBPerkins/Palworks/issues)
-- [Contributing](https://github.com/JohnBPerkins/Palworks/blob/main/.github/CONTRIBUTING.md)
+- [Source code](https://github.com/JohnBPerkins/cobblemon-days-work)
+- [Report a bug](https://github.com/JohnBPerkins/cobblemon-days-work/issues)
+- [Contributing](https://github.com/JohnBPerkins/cobblemon-days-work/blob/main/.github/CONTRIBUTING.md)

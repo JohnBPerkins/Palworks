@@ -1,0 +1,8 @@
+{
+  "parent": "dayswork:block/template_bed",
+  "textures": {
+    "side": "minecraft:block/green_wool",
+    "top": "minecraft:block/green_wool",
+    "inner": "minecraft:block/green_concrete_powder"
+  }
+}

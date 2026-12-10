@@ -1,8 +1,0 @@
-{
-  "parent": "palworks:block/template_huge_bed_edge",
-  "textures": {
-    "side": "minecraft:block/orange_wool",
-    "top": "minecraft:block/orange_wool",
-    "inner": "minecraft:block/orange_concrete_powder"
-  }
-}

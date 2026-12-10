@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "dayswork:oak_trough",
+    "dayswork:spruce_trough",
+    "dayswork:birch_trough",
+    "dayswork:jungle_trough",
+    "dayswork:acacia_trough",
+    "dayswork:dark_oak_trough",
+    "dayswork:mangrove_trough",
+    "dayswork:cherry_trough",
+    "dayswork:bamboo_trough",
+    "dayswork:crimson_trough",
+    "dayswork:warped_trough"
+  ]
+}

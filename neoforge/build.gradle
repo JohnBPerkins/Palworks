@@ -8,7 +8,7 @@ architectury {
 }
 
 loom {
-    accessWidenerPath = project(":common").file("src/main/resources/palworks.accesswidener")
+    accessWidenerPath = project(":common").file("src/main/resources/dayswork.accesswidener")
 }
 
 configurations {
@@ -95,7 +95,7 @@ remapJar {
 
 // In-game tests (GameTests), the same ones Fabric runs: the tests live in common/src/gametest,
 // this module adds only the small mod that registers them (src/gametest). Dev runs only, never
-// published. `./gradlew :neoforge:runGameTest` boots a headless server with Palworks, Cobblemon and
+// published. `./gradlew :neoforge:runGameTest` boots a headless server with Day's Work, Cobblemon and
 // the tests, runs them all, and exits non-zero if any fail. See "Automated tests" in CONTRIBUTING.
 sourceSets {
     gametest {
@@ -113,7 +113,7 @@ dependencies {
 
 loom {
     mods {
-        palworks_gametest {
+        dayswork_gametest {
             sourceSet sourceSets.gametest
         }
     }
@@ -125,16 +125,16 @@ loom {
             runDir "build/run/gameTest"
             property "neoforge.gameTestServer", "true"
             property "neoforge.enableGameTest", "true"
-            property "neoforge.enabledGameTestNamespaces", "palworks_gametest"
+            property "neoforge.enabledGameTestNamespaces", "dayswork_gametest"
             // JUnit-style report, like Fabric's, next to the unit tests' results
-            property "palworks.gametest.report", layout.buildDirectory.file("test-results/gametest/TEST-gametest.xml").get().asFile.absolutePath
+            property "dayswork.gametest.report", layout.buildDirectory.file("test-results/gametest/TEST-gametest.xml").get().asFile.absolutePath
         }
     }
 }
 
 // Stress test (see StressGameTests and "Performance" in CONTRIBUTING): 200 workers of many species,
 // with every tick timed and spark profiling, in three scenarios: `dense` (one packed farm), `spread`
-// (40 small bases far apart) and `night` (the packed farm from sunset to sunrise). Its own source set and mod (palworks_stress, never published, src/stress), so it
+// (40 small bases far apart) and `night` (the packed farm from sunset to sunrise). Its own source set and mod (dayswork_stress, never published, src/stress), so it
 // runs only that (by its template namespace): the in-game test mod is loaded too, for its helpers,
 // but none of its tests run. `./gradlew :neoforge:runStressTest` runs them all
 // (runStressDense, runStressSpread, runStressNight), each in its own server so one's workers can't add to the
@@ -145,7 +145,7 @@ sourceSets {
     stress {
         java.srcDir project(":common").file("src/stress/java")
         resources.srcDir project(":common").file("src/stress/resources")
-        // The in-game tests' helpers come from their own mod (palworks_gametest), loaded alongside:
+        // The in-game tests' helpers come from their own mod (dayswork_gametest), loaded alongside:
         // NeoForge loads each mod as a module, and two can't hold the same package
         compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.gametest.output
         runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
@@ -158,7 +158,7 @@ dependencies {
 
 loom {
     mods {
-        palworks_stress {
+        dayswork_stress {
             sourceSet sourceSets.stress
         }
     }
@@ -171,10 +171,10 @@ loom {
                 runDir "build/run/stress/${scenario}"
                 property "neoforge.gameTestServer", "true"
                 property "neoforge.enableGameTest", "true"
-                property "neoforge.enabledGameTestNamespaces", "palworks_stress"
-                property "palworks.gametest.report", layout.buildDirectory.file("test-results/stress/TEST-${scenario}.xml").get().asFile.absolutePath
-                property "palworks.stress.scenario", scenario
-                property "palworks.stress.report", layout.buildDirectory.file("stress/${scenario}.json").get().asFile.absolutePath
+                property "neoforge.enabledGameTestNamespaces", "dayswork_stress"
+                property "dayswork.gametest.report", layout.buildDirectory.file("test-results/stress/TEST-${scenario}.xml").get().asFile.absolutePath
+                property "dayswork.stress.scenario", scenario
+                property "dayswork.stress.report", layout.buildDirectory.file("stress/${scenario}.json").get().asFile.absolutePath
             }
         }
     }

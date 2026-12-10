@@ -6,16 +6,16 @@
 - [Cobblemon](https://cobblemon.com) **1.8** (any 1.8 version, from 1.8.0; not 1.7 or 1.9)
 - **Fabric Loader + Fabric API**, or **NeoForge**
 - [Architectury API](https://modrinth.com/mod/architectury-api) **13.0.8** or later (the shared
-  library Palworks uses to run on both loaders)
+  library Day's Work uses to run on both loaders)
 - Java **21** (required to play 1.21.1; bundled with most modern launchers)
 
 ## Installing
 
-Palworks isn't on a mod host yet, so for now you build the jar yourself. You need JDK 21 and Git.
+Day's Work isn't on a mod host yet, so for now you build the jar yourself. You need JDK 21 and Git.
 
 ```bash
-git clone https://github.com/JohnBPerkins/Palworks.git
-cd Palworks
+git clone https://github.com/JohnBPerkins/cobblemon-days-work.git
+cd cobblemon-days-work
 ./gradlew assemble
 ```
 
@@ -23,15 +23,15 @@ Then:
 
 1. Install your loader (Fabric + Fabric API, or NeoForge), Architectury API and Cobblemon for
    Minecraft 1.21.1.
-2. Take the jar for your loader, `fabric/build/libs/palworks-fabric-*.jar` or
-   `neoforge/build/libs/palworks-neoforge-*.jar`, and put it in your `mods/` folder.
+2. Take the jar for your loader, `fabric/build/libs/dayswork-fabric-*.jar` or
+   `neoforge/build/libs/dayswork-neoforge-*.jar`, and put it in your `mods/` folder.
 3. Launch the game.
 
-On a server, Palworks goes on the server and every player's game, like Cobblemon.
+On a server, Day's Work goes on the server and every player's game, like Cobblemon.
 
 ## Your first worker: an automatic furnace
 
-The quickest way to see Palworks working is a furnace run by a Fire-type Pokémon.
+The quickest way to see Day's Work working is a furnace run by a Fire-type Pokémon.
 
 1. Place a **furnace** and put something smeltable in the top slot, for example raw iron. You
    don't need fuel.

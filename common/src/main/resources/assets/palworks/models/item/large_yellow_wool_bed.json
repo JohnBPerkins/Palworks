@@ -1,8 +1,0 @@
-{
-  "parent": "palworks:item/template_large_bed",
-  "textures": {
-    "side": "minecraft:block/yellow_wool",
-    "top": "minecraft:block/yellow_wool",
-    "inner": "minecraft:block/yellow_concrete_powder"
-  }
-}

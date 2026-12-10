@@ -1,0 +1,8 @@
+{
+  "parent": "dayswork:item/template_large_bed",
+  "textures": {
+    "side": "minecraft:block/hay_block_side",
+    "top": "minecraft:block/hay_block_top",
+    "inner": "minecraft:block/hay_block_top"
+  }
+}

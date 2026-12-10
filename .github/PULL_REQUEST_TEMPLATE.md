@@ -1,4 +1,4 @@
-<!-- Thanks for contributing to Palworks! Please fill out the sections below.
+<!-- Thanks for contributing to Day's Work! Please fill out the sections below.
      PR title format: `type: short description`, e.g. `fix: stop workers pathing to broken furnaces`.
      The title becomes the release-note line. Types and details: .github/CONTRIBUTING.md#pr-titles -->
 
@@ -24,4 +24,4 @@
 
 - [ ] Changes are focused and don't reformat/refactor unrelated code
 - [ ] New logic has tests: unit tests under `common/src/test/java`, or in-game tests under `common/src/gametest/java` for anything that needs a world
-- [ ] Follows the existing code style and `palworks:*` naming conventions
+- [ ] Follows the existing code style and `dayswork:*` naming conventions

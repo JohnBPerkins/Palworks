@@ -1,0 +1,26 @@
+{
+  "parent": "dayswork:workers/day_one",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "advancements.dayswork.reap_what_you_sow.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.reap_what_you_sow.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "harvest_crops"
+        ],
+        "skill": "gathering"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "dayswork:workers/special_delivery",
+  "display": {
+    "icon": {
+      "id": "dayswork:oak_trough"
+    },
+    "title": {
+      "translate": "advancements.dayswork.room_service.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.room_service.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "deliver_items"
+        ],
+        "blocks": "#dayswork:troughs"
+      }
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "parent": "dayswork:workers/rock_collector",
+  "display": {
+    "icon": {
+      "id": "cobblemon:fairy_gem"
+    },
+    "title": {
+      "translate": "advancements.dayswork.gem_collection.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.gem_collection.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "normal": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:normal_gem_cluster"
+      }
+    },
+    "fire": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:fire_gem_cluster"
+      }
+    },
+    "water": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:water_gem_cluster"
+      }
+    },
+    "grass": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:grass_gem_cluster"
+      }
+    },
+    "electric": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:electric_gem_cluster"
+      }
+    },
+    "ice": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:ice_gem_cluster"
+      }
+    },
+    "fighting": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:fighting_gem_cluster"
+      }
+    },
+    "poison": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:poison_gem_cluster"
+      }
+    },
+    "ground": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:ground_gem_cluster"
+      }
+    },
+    "flying": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:flying_gem_cluster"
+      }
+    },
+    "psychic": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:psychic_gem_cluster"
+      }
+    },
+    "bug": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:bug_gem_cluster"
+      }
+    },
+    "rock": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:rock_gem_cluster"
+      }
+    },
+    "ghost": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:ghost_gem_cluster"
+      }
+    },
+    "dragon": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:dragon_gem_cluster"
+      }
+    },
+    "dark": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:dark_gem_cluster"
+      }
+    },
+    "steel": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:steel_gem_cluster"
+      }
+    },
+    "fairy": {
+      "trigger": "dayswork:worker_job",
+      "conditions": {
+        "jobs": [
+          "mine_crystal"
+        ],
+        "blocks": "cobblemon:fairy_gem_cluster"
+      }
+    }
+  }
+}

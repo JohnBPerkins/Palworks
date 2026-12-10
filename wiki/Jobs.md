@@ -26,7 +26,7 @@ and Farming are planned; nothing uses them yet.
 ## Light furnaces
 
 **Who:** Kindling (Fire types)
-**Blocks:** furnace, blast furnace, smoker (the `#palworks:furnaces` tag)
+**Blocks:** furnace, blast furnace, smoker (the `#dayswork:furnaces` tag)
 
 Put smeltable items in the input slot. **You don't need fuel.** A Kindling worker walks over, uses
 Ember on the furnace and lights it. How long one Ember burns depends on its
@@ -41,7 +41,7 @@ some out.
 ## Light brewing stands
 
 **Who:** Kindling (Fire types)
-**Blocks:** brewing stand (the `#palworks:brewing_stands` tag)
+**Blocks:** brewing stand (the `#dayswork:brewing_stands` tag)
 
 Put bottles and an ingredient in a brewing stand. **You don't need blaze powder.** A Kindling
 worker walks over and uses Ember on the stand, which brews as if it had been fuelled. Anything the

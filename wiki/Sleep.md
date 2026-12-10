@@ -1,6 +1,6 @@
 # Sleep and Beds
 
-Pastured workers keep a sleep schedule, as a Palworld base's pals do. Party workers never do: they
+Pastured workers keep a sleep schedule. Party workers never do: they
 stay awake with you, as Cobblemon's party Pokémon do.
 
 - **When:** each sleeps in its species' Cobblemon sleep hours: most at night, nocturnal ones by day

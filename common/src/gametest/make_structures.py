@@ -1,5 +1,5 @@
-"""Writes the empty test-area structures the in-game tests use (data/palworks_gametest/structure),
-and the stress test's (data/palworks_stress/structure, in common/src/stress).
+"""Writes the empty test-area structures the in-game tests use (data/dayswork_gametest/structure),
+and the stress test's (data/dayswork_stress/structure, in common/src/stress).
 
 All are boxes of air: placing one clears that space for a test. Structure .nbt files load on both
 Fabric and NeoForge (Fabric's .snbt test structures are Fabric-only). Run from the repo root:
@@ -12,8 +12,8 @@ import struct
 
 DATA_VERSION = 3955  # Minecraft 1.21.1
 HERE = os.path.dirname(__file__)
-GAMETEST = os.path.join(HERE, "resources", "data", "palworks_gametest", "structure")
-STRESS = os.path.join(HERE, "..", "stress", "resources", "data", "palworks_stress", "structure")
+GAMETEST = os.path.join(HERE, "resources", "data", "dayswork_gametest", "structure")
+STRESS = os.path.join(HERE, "..", "stress", "resources", "data", "dayswork_stress", "structure")
 # Output folder -> area name -> size. 48 is the most a structure can be along each side.
 AREAS = {
     GAMETEST: {"empty": (8, 8, 8), "arena": (16, 24, 16)},

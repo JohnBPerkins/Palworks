@@ -1,0 +1,20 @@
+{
+  "parent": "dayswork:workers/root",
+  "display": {
+    "icon": {
+      "id": "dayswork:oak_trough"
+    },
+    "title": {
+      "translate": "advancements.dayswork.day_one.title"
+    },
+    "description": {
+      "translate": "advancements.dayswork.day_one.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "job": {
+      "trigger": "dayswork:worker_job"
+    }
+  }
+}

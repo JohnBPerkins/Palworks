@@ -1,8 +1,0 @@
-{
-  "parent": "palworks:item/template_bed",
-  "textures": {
-    "side": "minecraft:block/lime_wool",
-    "top": "minecraft:block/lime_wool",
-    "inner": "minecraft:block/lime_concrete_powder"
-  }
-}

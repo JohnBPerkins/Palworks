@@ -1,8 +1,0 @@
-{
-  "parent": "palworks:block/template_large_bed_corner",
-  "textures": {
-    "side": "minecraft:block/black_wool",
-    "top": "minecraft:block/black_wool",
-    "inner": "minecraft:block/black_concrete_powder"
-  }
-}
