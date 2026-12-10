@@ -1,11 +1,11 @@
 # Cobblemon: Day's Work
 
 Day's Work is a multi-loader Minecraft mod (**1.21.1**, **Fabric + NeoForge**) that turns your
-owned [Cobblemon](https://cobblemon.com) Pokémon into automated workers — Palworld-style "Pals."
+owned [Cobblemon](https://cobblemon.com) Pokémon into automated workers.
 
 Send one of your Pokémon out into the world and it scans for nearby work and does it on its own:
 smelting, farming, lumbering, and hauling. What a Pokémon is good at depends on its
-**work skills** (derived from its type/species), so different Pals are better at different jobs.
+**work skills** (derived from its type/species), so different Pokémon are better at different jobs.
 
 > **Requires [Cobblemon](https://cobblemon.com).** Day's Work reads your owned Pokémon and assigns
 > them jobs, so the game won't start with Day's Work installed and Cobblemon missing.

@@ -1,7 +1,7 @@
 # Cobblemon: Day's Work Wiki
 
 Day's Work is a Minecraft mod for **1.21.1** (Fabric and NeoForge) that turns your
-[Cobblemon](https://cobblemon.com) Pokémon into workers, Palworld-style. Send a Pokémon out and it
+[Cobblemon](https://cobblemon.com) Pokémon into workers. Send a Pokémon out and it
 looks for work nearby and does it on its own: smelting, farming, watering, chopping trees, and
 carrying items to your chests.
 
