@@ -437,7 +437,8 @@ public final class WorkPositions {
 
     /** The heights each tile is tried at for this job: see {@link #SLOPE_STEPS} and the ones after it. */
     private static int[] stepsFor(JobType jobType, Mob entity) {
-        if (jobType == JobType.MINE_CRYSTAL) {
+        // Ore in a cave wall or a cliff, as a crystal on one, may be up to a block over its head
+        if (jobType == JobType.MINE_CRYSTAL || jobType == JobType.MINE_ORE) {
             return CRYSTAL_STEPS;
         }
         return jobType == JobType.MINE_BOULDER ? boulderSteps(entity) : SLOPE_STEPS;
