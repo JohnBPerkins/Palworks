@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,6 +55,21 @@ public class OreGameTests {
         helper.assertTrue(isWork(helper, ORE), "ore under a snow layer");
         helper.setBlock(ORE.above(), Blocks.WATER);
         helper.assertFalse(isWork(helper, ORE), "ore under water");
+        // In view past something filling only part of the space beside it, as a player sees it; not
+        // under something lying flat over all of it
+        helper.setBlock(ORE.above(), Blocks.OAK_FENCE);
+        helper.assertTrue(isWork(helper, ORE), "ore under a fence post");
+        helper.setBlock(
+                ORE.above(),
+                Blocks.OAK_TRAPDOOR
+                        .defaultBlockState()
+                        .setValue(TrapDoorBlock.OPEN, true)
+                        .setValue(TrapDoorBlock.FACING, Direction.WEST));
+        helper.assertTrue(isWork(helper, ORE), "ore under an open trapdoor");
+        helper.setBlock(ORE.above(), Blocks.OAK_TRAPDOOR);
+        helper.assertFalse(isWork(helper, ORE), "ore under a shut trapdoor lying on it");
+        helper.setBlock(ORE.above(), Blocks.WHITE_CARPET);
+        helper.assertFalse(isWork(helper, ORE), "ore under a carpet");
         helper.setBlock(ORE.above(), Blocks.STONE);
         helper.setBlock(ORE, Blocks.STONE);
         helper.assertFalse(isWork(helper, ORE), "stone, open or not");

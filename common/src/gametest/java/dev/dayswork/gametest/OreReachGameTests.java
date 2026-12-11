@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -345,7 +344,7 @@ public class OreReachGameTests {
         succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, COPPERAJAH, new BlockPos(-3, 1, 4)), coal);
     }
 
-    // ---- Something between: reached round if it fills only part of the way, not through ----
+    // ---- Something beside or before it: mined if it's in view, as a player would ----
 
     /**
      * Coal in the floor at the back of a pocket a block high, walled with stone on three sides and
@@ -373,32 +372,31 @@ public class OreReachGameTests {
                 .setValue(TrapDoorBlock.FACING, Direction.WEST);
     }
 
-    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 1200)
-    public void diglettLeavesOreBehindAnOpenTrapdoor(GameTestHelper helper) {
-        BlockPos coal = pocketScene(helper, trapdoorAcross());
-        helper.setBlock(CONTROL, Blocks.COAL_ORE);
-        Workers.sendOut(helper, DIGLETT, START);
-        succeedWhenLeft(helper, coal);
+    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 900)
+    public void machopMinesWallOreWithAFenceTouchingIt(GameTestHelper helper) {
+        // A fence post against the coal's only open face: it strikes past it, as a player mines past it
+        BlockPos coal = wallScene(helper, 1);
+        helper.setBlock(coal.west(), Blocks.OAK_FENCE);
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, MACHOP, START), coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 900)
+    public void diglettMinesFloorOreWithAnOpenTrapdoorOnIt(GameTestHelper helper) {
+        // An open trapdoor in the space over the coal, swung up against one side of it
+        floorScene(helper);
+        helper.setBlock(
+                ORE.above(),
+                Blocks.OAK_TRAPDOOR
+                        .defaultBlockState()
+                        .setValue(TrapDoorBlock.OPEN, true)
+                        .setValue(TrapDoorBlock.FACING, Direction.WEST));
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, DIGLETT, START), ORE);
     }
 
     @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 1200)
-    public void machampLeavesOreBehindAnOpenTrapdoor(GameTestHelper helper) {
+    public void machampLeavesOreBehindATrapdoorAcrossTheWayIn(GameTestHelper helper) {
+        // The pocket's only way in shut by the trapdoor: no more in view than it is to a player
         BlockPos coal = pocketScene(helper, trapdoorAcross());
-        helper.setBlock(CONTROL, Blocks.COAL_ORE);
-        Workers.sendOut(helper, MACHAMP, START);
-        succeedWhenLeft(helper, coal);
-    }
-
-    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 1200)
-    public void machampLeavesOreBehindAFenceRunningAcross(GameTestHelper helper) {
-        // A fence along the mouth, joined north and south to more of it: a wall a block and a half high
-        BlockState joined = Blocks.OAK_FENCE
-                .defaultBlockState()
-                .setValue(FenceBlock.NORTH, true)
-                .setValue(FenceBlock.SOUTH, true);
-        BlockPos coal = pocketScene(helper, joined);
-        helper.setBlock(new BlockPos(3, 1, 3), joined);
-        helper.setBlock(new BlockPos(3, 1, 5), joined);
         helper.setBlock(CONTROL, Blocks.COAL_ORE);
         Workers.sendOut(helper, MACHAMP, START);
         succeedWhenLeft(helper, coal);
