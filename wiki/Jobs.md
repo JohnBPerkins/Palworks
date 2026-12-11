@@ -281,18 +281,20 @@ A Transporting worker then picks up the drops.
 [`#dayswork:ores`](Datapacks-and-Tags#daysworkores) tag)
 
 Miners take ore they can see: an ore block with a side open, within their usual
-[work range](Configuration). Open means nothing solid there: air, or something you walk through
-like glow lichen, vines, grass, a torch or a snow layer. Ore under water or lava isn't mined, and ore
+[work range](Configuration). Open means you could see some of that side: air, something you walk
+through like glow lichen, vines, grass, a torch or a snow layer, or something that fills only part of
+the space, like a fence, a wall, a slab beside it or an open trapdoor. A whole block, or a carpet or
+a shut trapdoor lying flat over it, closes that side. Ore under water or lava isn't mined, and ore
 still buried in the ground is left until something opens it up. Only the ore block is broken, never
 the stone round it.
 
-A miner strikes ore with its body (Pound), so it takes only ore it can touch from the open space
-beside it: from the floor at its feet up to the top of its head. A tall Pokémon takes ore higher up a
-wall, and a small one leaves it for a taller one. A wide Pokémon needs only as much room as its own
-body, standing across two blocks where that's what it takes, and leaves ore in a tunnel or hole it
-doesn't fit. A miner never strikes ore from anywhere it can't touch it, nor through anything that
-fills the way: it reaches round a fence post or over a slab, but not through an open trapdoor, a
-pane, or a fence or wall running across.
+A miner strikes ore with its body (Pound), so it takes only ore it can touch, and that it could see
+from there, as you'd need to mine it: from the floor at its feet up to the top of its head. A fence or
+an open trapdoor beside the ore doesn't stop it: it strikes past it, as you'd mine past it. A tall
+Pokémon takes ore higher up a wall, and a small one leaves it for a taller one. A wide Pokémon needs
+only as much room as its own body, standing across two blocks where that's what it takes, and
+leaves ore in a tunnel or hole it doesn't fit. A miner never strikes ore from anywhere it can't touch it, or through anything you
+couldn't see it through, like a block, a pane, or a trapdoor shut across the way in.
 
 Where there's nowhere beside the ore to stand, at the bottom of a hole a block wide, a miner that
 fits stands on top of it and digs it out from under its feet, as you would. A miner already standing
