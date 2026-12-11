@@ -130,7 +130,7 @@ public class WorkerAI {
                 eating.isEmpty() ? WorkerInventoryManager.getOrCreate(pokemon).getFirstItem() : eating);
 
         // New workers start enabled (see WorkerState), so a disabled state means it was turned off
-        // on purpose (/dayswork worker disable). Respect that instead of re-enabling it. One with
+        // on purpose (from its interact wheel). Respect that instead of re-enabling it. One with
         // no work it can do (it lost its last work skill) is no worker either.
         if (!dev.dayswork.worker.WorkerEligibility.works(pokemon, state)) {
             Pace.applyTo(entity, 1.0); // its speed is its own again

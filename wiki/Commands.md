@@ -3,17 +3,8 @@
 All Day's Work commands start with `/dayswork` and need **operator permissions** (level 2, the same
 as `/gamemode`). You don't need them to play.
 
-The `suitability` and `config` commands also work from the server console; the `worker` ones need
-a player.
-
-## Workers
-
-| Command | What it does |
-|---|---|
-| `/dayswork worker enable` | Switches the work of one of your Pokémon within 10 blocks on, as the interact wheel does. |
-| `/dayswork worker disable` | Switches its work off. |
-
-A Pokémon with no work skills doesn't work even with its work on. See [Workers](Workers).
+They also work from the server console. A Pokémon's work is switched on and off by its owner, from
+its [interact wheel](Workers#switching-work-on-and-off).
 
 ## Work skills
 

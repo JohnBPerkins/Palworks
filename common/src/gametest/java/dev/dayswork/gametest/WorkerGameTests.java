@@ -1376,20 +1376,18 @@ public class WorkerGameTests {
         // The developer tools are only in development runs (this is one: they're all here)
         CommandNode<CommandSourceStack> released = DaysWorkCommands.build(false).build();
         CommandNode<CommandSourceStack> dev = DaysWorkCommands.build(true).build();
-        for (String admin : List.of(WORKER, "suitability", "config")) {
+        for (String admin : List.of("suitability", "config")) {
             helper.assertTrue(released.getChild(admin) != null, "released: /dayswork " + admin);
         }
-        for (String tool : List.of("debug", "inspect", "testarea", "sleep", "jobs")) {
+        // Work is switched on and off from the interact wheel only, so worker is all developer tools
+        for (String tool : List.of(WORKER, "debug", "inspect", "testarea", "sleep", "jobs")) {
             helper.assertTrue(released.getChild(tool) == null, "not released: /dayswork " + tool);
             helper.assertTrue(dev.getChild(tool) != null, "in development: /dayswork " + tool);
         }
-        for (String admin : List.of("enable", "disable")) {
-            helper.assertTrue(released.getChild(WORKER).getChild(admin) != null, "released: worker " + admin);
-        }
         for (String tool : List.of("inventory", "openinv", "clearinv", "clear")) {
-            helper.assertTrue(released.getChild(WORKER).getChild(tool) == null, "not released: worker " + tool);
             helper.assertTrue(dev.getChild(WORKER).getChild(tool) != null, "in development: worker " + tool);
         }
+        helper.assertTrue(dev.getChild(WORKER).getChild("enable") == null, "no worker enable, even in development");
         helper.succeed();
     }
 
@@ -1527,7 +1525,7 @@ public class WorkerGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
                         state.getCurrentReservation() != null && worker.getZ() > startZ + 3, "on its way to the wheat"))
-                // As /dayswork worker disable does
+                // As the interact wheel does
                 .thenExecute(() -> WorkerStateManager.setEnabled(worker.getPokemon(), false))
                 // Asked straight away, of where it's walking to: left a while it wanders about, as
                 // any Pokémon out of work does, and the wheat's way is as likely as any other

@@ -14,7 +14,6 @@ import dev.dayswork.inventory.WorkerInventoryManager;
 import dev.dayswork.job.JobManager;
 import dev.dayswork.sleep.NonWorkerSleep;
 import dev.dayswork.sleep.Sleep;
-import dev.dayswork.worker.WorkerEligibility;
 import dev.dayswork.worker.WorkerState;
 import dev.dayswork.worker.WorkerStateManager;
 import net.minecraft.network.chat.Component;
@@ -235,43 +234,6 @@ public class DebugCommand {
         for (String line : jobManager.getJobsDebugInfo(serverLevel)) {
             player.sendSystemMessage(Component.literal(line));
         }
-    }
-
-    /** Enable the nearest Pokemon as a worker. */
-    public static void enableNearestWorker(ServerPlayer player) {
-        Pokemon pokemon = findNearestOwnedPokemon(player);
-        if (pokemon == null) {
-            player.sendSystemMessage(Component.literal(NO_POKEMON_NEARBY));
-            return;
-        }
-
-        if (WorkerStateManager.isEnabled(pokemon)) {
-            player.sendSystemMessage(Component.literal(pokemon.getSpecies().getName() + " is already a worker"));
-            return;
-        }
-
-        WorkerStateManager.setEnabled(pokemon, true);
-        player.sendSystemMessage(
-                Component.literal("Enabled " + pokemon.getSpecies().getName() + " as a worker!"));
-    }
-
-    /** Disable the nearest Pokemon worker. */
-    public static void disableNearestWorker(ServerPlayer player) {
-        Pokemon pokemon = findNearestOwnedPokemon(player);
-        if (pokemon == null) {
-            player.sendSystemMessage(Component.literal(NO_POKEMON_NEARBY));
-            return;
-        }
-
-        WorkerState state = WorkerStateManager.get(pokemon);
-        if (state == null || !state.isEnabled(WorkerEligibility.isFromParty(pokemon))) {
-            player.sendSystemMessage(Component.literal(pokemon.getSpecies().getName() + " is not a worker"));
-            return;
-        }
-
-        WorkerStateManager.setEnabled(pokemon, false);
-        player.sendSystemMessage(
-                Component.literal("Disabled " + pokemon.getSpecies().getName() + " as a worker"));
     }
 
     /**
