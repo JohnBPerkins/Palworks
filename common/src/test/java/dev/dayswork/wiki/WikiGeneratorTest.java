@@ -118,7 +118,7 @@ class WikiGeneratorTest {
     void eachSkillGetsAPageListingWhoCanDoItAndHowWell() {
         Map<String, String> pages =
                 generator(CobblemonSpecies.entries(typhlosionLine())).generatedPages();
-        assertEquals(Suitability.values().length + 1, pages.size(), "a page per skill and one of everyone");
+        assertEquals(WikiGenerator.SHOWN.size() + 1, pages.size(), "a page per shown skill and one of everyone");
         String kindling = pages.get("Kindling-Workers");
         assertTrue(kindling.contains("| 155 | Cyndaquil | Fire | 300 | 1 | Fire type |"), kindling);
         assertTrue(kindling.contains("| 157 | Typhlosion | Fire | 534 | 3 | Fire type |"), kindling);
@@ -126,7 +126,23 @@ class WikiGeneratorTest {
         // Ghost only came with the Hisuian form, after a Cyndaquil that wasn't Ghost: one level less
         assertTrue(nether.contains("| 157 | Typhlosion (Hisui) | Fire/Ghost | 534 | 2 | Ghost type |"), nether);
         assertTrue(kindling.startsWith("<!-- Generated"), "marked as generated");
-        assertTrue(pages.get("Cooling-Workers").contains("No Pokémon can do it."));
+        assertTrue(kindling.contains("Lights furnaces, blast furnaces, smokers and brewing stands."), kindling);
+    }
+
+    @Test
+    void skillsWithNoWorkYetAreLeftOutAsInGame() {
+        Map<String, String> pages = generator(CobblemonSpecies.entries(files(Map.of(
+                        "glaceon",
+                        "{\"implemented\": true, \"nationalPokedexNumber\": 471, \"name\": \"Glaceon\","
+                                + " \"primaryType\": \"ice\", " + STATS_534 + "}"))))
+                .generatedPages();
+        assertFalse(WikiGenerator.SHOWN.contains(Suitability.COOLING));
+        assertFalse(pages.containsKey("Cooling-Workers"), pages.keySet().toString());
+        String everyone = pages.get(WikiGenerator.BY_POKEMON_PAGE);
+        assertTrue(everyone.contains("| 471 | Glaceon | Ice | 534 | none |"), "Ice gives only Cooling: " + everyone);
+        WikiGenerator generator = generator(List.of());
+        assertTrue(generator.fill("<!-- generated:type-table -->", "Test.md").contains("| Ice | none |"));
+        assertFalse(generator.fill("<!-- generated:skill-table -->", "Test.md").contains("Cooling"));
     }
 
     @Test
@@ -147,7 +163,7 @@ class WikiGeneratorTest {
         String lumbering =
                 generator(CobblemonSpecies.entries(Map.of())).generatedPages().get("Lumbering-Workers");
         assertTrue(lumbering.contains("Kartana"), "Kartana has an entry but isn't in this Cobblemon: " + lumbering);
-        assertTrue(lumbering.contains("**From types:** Fighting."), lumbering);
+        assertTrue(lumbering.contains("**From types:** Fighting. Some species and forms have it"), lumbering);
     }
 
     @Test
@@ -160,7 +176,7 @@ class WikiGeneratorTest {
         assertTrue(page.startsWith("Before\n\n| Type |") && page.endsWith("|\n\nAfter\n"), page);
         assertTrue(generator
                 .fill("<!-- generated:skill-table -->", "Test.md")
-                .contains("| Lumbering | Fighting | 50 | [Every Pokémon](Lumbering-Workers) |"));
+                .contains("| [Lumbering](Lumbering-Workers) | Chops trees and replants saplings | Fighting |"));
     }
 
     @Test
