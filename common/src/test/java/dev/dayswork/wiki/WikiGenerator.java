@@ -216,12 +216,11 @@ public final class WikiGenerator {
         StringBuilder result = new StringBuilder();
         while (matcher.find()) {
             String table = switch (matcher.group(1)) {
-                case "type-table" -> typeTable();
                 case "skill-table" -> skillTable();
                 case "who-can" -> whoCan(shownSkill(matcher.group(2), pageName), levels());
                 default ->
                     throw new IllegalArgumentException("Unknown marker " + matcher.group() + " in " + pageName
-                            + "; expected type-table, skill-table or who-can <skill id>");
+                            + "; expected skill-table or who-can <skill id>");
             };
             matcher.appendReplacement(result, Matcher.quoteReplacement(table.stripTrailing()));
         }
@@ -344,21 +343,6 @@ public final class WikiGenerator {
                     skills.isEmpty() ? NONE : String.join(", ", skills)));
         });
         return page.toString();
-    }
-
-    /** Type and the work skills it gives, for {@code <!-- generated:type-table -->}. */
-    String typeTable() {
-        StringBuilder table = new StringBuilder(64 * TYPES.size()).append("| Type | Work skills |\n|---|---|\n");
-        for (String type : TYPES) {
-            List<String> skills = new ArrayList<>();
-            for (Suitability job : SHOWN) {
-                if (typesGiving(job).contains(type)) {
-                    skills.add(link(job));
-                }
-            }
-            table.append(row(capitalize(type), skills.isEmpty() ? NONE : String.join(", ", skills)));
-        }
-        return table.toString();
     }
 
     /**

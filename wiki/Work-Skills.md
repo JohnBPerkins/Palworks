@@ -17,12 +17,9 @@ the bottom of the list: pick "Owned" there to see only the ones you have.
 
 <!-- generated:skill-table -->
 
-## From types
-
-<!-- generated:type-table -->
-
 Dual-type Pokémon get the work skills of both types: Gyarados (Water/Flying) waters crops and
-transports.
+transports. Some species have a skill whatever their types, or are left without one their type
+gives: each skill's page lists them.
 
 ## Work levels
 
