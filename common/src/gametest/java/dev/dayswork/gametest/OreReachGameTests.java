@@ -7,9 +7,13 @@ import dev.dayswork.job.handler.JobHandlerRegistry;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Which ore miners of every size take, and from where (see WorkPositions.againstOre): ore is struck
@@ -38,6 +42,7 @@ public class OreReachGameTests {
     private static final String TUNNEL = "ore_reach_tunnel";
     private static final String NETHER = "ore_reach_nether";
     private static final String WIDE = "ore_reach_wide";
+    private static final String BARRIER = "ore_reach_barrier";
 
     private static final BlockPos START = new BlockPos(1, 1, 1);
     /** Where the ore is in most scenes, near the middle of the area. */
@@ -335,6 +340,72 @@ public class OreReachGameTests {
         BlockPos coal = new BlockPos(6, 0, 3);
         helper.setBlock(coal, Blocks.COAL_ORE);
         succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, COPPERAJAH, new BlockPos(-3, 1, 4)), coal);
+    }
+
+    // ---- Something between: reached round if it fills only part of the way, not through ----
+
+    /**
+     * Coal in the floor at the back of a pocket a block high, walled with stone on three sides and
+     * roofed, open only to the west, where {@code between} goes (the block in front of its mouth).
+     * The only way to the coal is straight in through that block.
+     */
+    private static BlockPos pocketScene(GameTestHelper helper, BlockState between) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        BlockPos coal = new BlockPos(4, 0, 4);
+        helper.setBlock(coal, Blocks.COAL_ORE);
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 1, 5), Blocks.STONE);
+        helper.setBlock(new BlockPos(5, 1, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 2, 4), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 1, 4), between);
+        return coal;
+    }
+
+    /** An open trapdoor across the pocket's mouth, flat against it: it fills the way in. */
+    private static BlockState trapdoorAcross() {
+        return Blocks.OAK_TRAPDOOR
+                .defaultBlockState()
+                .setValue(TrapDoorBlock.OPEN, true)
+                .setValue(TrapDoorBlock.FACING, Direction.WEST);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 1200)
+    public void diglettLeavesOreBehindAnOpenTrapdoor(GameTestHelper helper) {
+        BlockPos coal = pocketScene(helper, trapdoorAcross());
+        helper.setBlock(CONTROL, Blocks.COAL_ORE);
+        Workers.sendOut(helper, DIGLETT, START);
+        succeedWhenLeft(helper, coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 1200)
+    public void machampLeavesOreBehindAnOpenTrapdoor(GameTestHelper helper) {
+        BlockPos coal = pocketScene(helper, trapdoorAcross());
+        helper.setBlock(CONTROL, Blocks.COAL_ORE);
+        Workers.sendOut(helper, MACHAMP, START);
+        succeedWhenLeft(helper, coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 1200)
+    public void machampLeavesOreBehindAFenceRunningAcross(GameTestHelper helper) {
+        // A fence along the mouth, joined north and south to more of it: a wall a block and a half high
+        BlockState joined = Blocks.OAK_FENCE
+                .defaultBlockState()
+                .setValue(FenceBlock.NORTH, true)
+                .setValue(FenceBlock.SOUTH, true);
+        BlockPos coal = pocketScene(helper, joined);
+        helper.setBlock(new BlockPos(3, 1, 3), joined);
+        helper.setBlock(new BlockPos(3, 1, 5), joined);
+        helper.setBlock(CONTROL, Blocks.COAL_ORE);
+        Workers.sendOut(helper, MACHAMP, START);
+        succeedWhenLeft(helper, coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = BARRIER, timeoutTicks = 900)
+    public void machampMinesOreRoundAFencePost(GameTestHelper helper) {
+        // A lone post fills only the middle of the way in: it reaches round it
+        BlockPos coal = pocketScene(helper, Blocks.OAK_FENCE.defaultBlockState());
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, MACHAMP, START), coal);
     }
 
     // ---- Nether ore: Nether work as well as Mining ----
