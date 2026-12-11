@@ -282,9 +282,10 @@ A Transporting worker then picks up the drops.
 
 Miners take ore they can see: an ore block with a side open to the air, within their usual
 [work range](Configuration). Only the ore block is broken, never the stone round it, and ore still
-buried in the ground is left until something opens it up. A miner follows a vein down too: it
-mines the ore at the bottom of the hole the last one left from the hole's edge, as far down as its
-own height and two blocks more. It drops what it would for a player with
+buried in the ground is left until something opens it up. A miner mines with its body (Pound), so
+it takes only ore it can touch, standing beside it: from the block below its feet up to the top of
+its head. A small Pokémon leaves ore over its head for a taller one, and ore at the bottom of a hole
+a block wide, two or more down, is left. It drops what it would for a player with
 the pickaxe the miner's [work level](Suitabilities#work-levels) stands for, with Fortune from level 3,
 and a level 1 miner's wooden pickaxe leaves iron, gold, diamond and the like for a better miner.
 
