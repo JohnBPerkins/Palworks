@@ -282,9 +282,14 @@ A Transporting worker then picks up the drops.
 
 Miners take ore they can see: an ore block with a side open to the air, within their usual
 [work range](Configuration). Only the ore block is broken, never the stone round it, and ore still
-buried in the ground is left until something opens it up. It drops what it would for a player with
+buried in the ground is left until something opens it up. A miner follows a vein down too: it
+mines the ore at the bottom of the hole the last one left from the hole's edge, as far down as its
+own height and two blocks more. It drops what it would for a player with
 the pickaxe the miner's [work level](Suitabilities#work-levels) stands for, with Fortune from level 3,
 and a level 1 miner's wooden pickaxe leaves iron, gold, diamond and the like for a better miner.
+
+No worker ever breaks a block that can't be broken, like bedrock, even if a datapack or another
+mod's tag lists it as ore.
 
 A boulder's ore is never mined this way, even where it's open to the air: boulders are mined from
 the top down. Ore blocks you've placed yourself, in a build, are mined too where they're open to the

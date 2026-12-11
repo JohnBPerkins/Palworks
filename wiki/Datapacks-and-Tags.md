@@ -141,6 +141,9 @@ file per kind of boulder: `data/<namespace>/dayswork/boulders/<kind>.json`. For 
 - **`ores`**: ores and their weights. About one boulder in eight has ore, each ore block anywhere in
   it, picked by weight among the ores the worker's level has unlocked (below).
 
+A block that isn't there, or that can't be broken (bedrock, a barrier), is left out with a warning in
+the log: workers could never mine it away.
+
 Whatever the pattern, about one block in five is any of the stone at random, by weight.
 
 Files for the same kind from different namespaces merge: types and species add up, a block's
