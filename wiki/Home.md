@@ -18,7 +18,6 @@ you overwork them.
 - **[Workers](Workers)**: which Pokémon work, where, switching work on and off, and what the icons
   mean.
 - **[Caring for Workers](Caring-for-Workers)**: food and troughs, sleep and beds, and mood.
-- **[Advancements](Advancements)**: the Day's Work advancement tab.
 
 ## Work skills
 

@@ -138,7 +138,6 @@ class WikiGeneratorTest {
         assertFalse(WikiGenerator.SHOWN.contains(Suitability.COOLING));
         String everyone = generator.generatedPages().get(WikiGenerator.BY_POKEMON_PAGE);
         assertTrue(everyone.contains("| 471 | Glaceon | Ice | 534 | none |"), "Ice gives only Cooling: " + everyone);
-        assertTrue(generator.fill("<!-- generated:type-table -->", "Test.md").contains("| Ice | none |"));
         assertFalse(generator.fill("<!-- generated:skill-table -->", "Test.md").contains("Cooling"));
         assertThrows(
                 IllegalArgumentException.class,
@@ -170,14 +169,10 @@ class WikiGeneratorTest {
     @Test
     void markersAreFilledFromTheShippedFiles() {
         WikiGenerator generator = generator(List.of());
-        String page = generator.fill("Before\n\n<!-- generated:type-table -->\n\nAfter\n", "Test.md");
-        assertTrue(page.contains("| Fire | [Kindling](Kindling) |"), page);
-        assertTrue(page.contains("| Grass | [Planting](Planting), [Gathering](Gathering) |"), page);
-        assertTrue(page.contains("| Steel | none |"), page);
-        assertTrue(page.startsWith("Before\n\n| Type |") && page.endsWith("|\n\nAfter\n"), page);
-        assertTrue(generator
-                .fill("<!-- generated:skill-table -->", "Test.md")
-                .contains("| [Lumbering](Lumbering) | Chops trees and replants saplings | Fighting |"));
+        String page = generator.fill("Before\n\n<!-- generated:skill-table -->\n\nAfter\n", "Test.md");
+        assertTrue(page.contains("| [Lumbering](Lumbering) | Chops trees and replants saplings | Fighting |"), page);
+        assertTrue(page.contains("| [Mining](Mining-and-Unearthing) | "), page);
+        assertTrue(page.startsWith("Before\n\n| Work skill |") && page.endsWith("|\n\nAfter\n"), page);
     }
 
     @Test

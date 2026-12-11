@@ -259,9 +259,8 @@ players see or can set up, update the page for it in the same PR.
 - **One page per work skill** (Mining and Unearthing share one) holds everything about it: what it
   does, how to set it up and what its levels give. A change to a skill's work goes on its page.
 - **Generated tables** in hand-written pages: `<!-- generated:who-can <skill id> -->` (every Pokémon
-  in Cobblemon, `wiki_cobblemon_version` in `gradle.properties`, that has the skill, at its level),
-  `<!-- generated:type-table -->` (types and the work skills they give) and
-  `<!-- generated:skill-table -->` (each work skill, what it does and its types). The
+  in Cobblemon, `wiki_cobblemon_version` in `gradle.properties`, that has the skill, at its level)
+  and `<!-- generated:skill-table -->` (each work skill, what it does and its types). The
   `Work-Skills-by-Pokemon` page is generated whole. Levels are worked out from the suitability
   files as in game, so don't write them by hand: change the files.
 - **`./gradlew :common:generateWiki`** builds the whole wiki into `build/wiki/` to look at. It fails

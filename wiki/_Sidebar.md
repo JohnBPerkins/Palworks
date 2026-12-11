@@ -4,7 +4,6 @@
 - [Getting Started](Getting-Started)
 - [Workers](Workers)
 - [Caring for Workers](Caring-for-Workers)
-- [Advancements](Advancements)
 
 **Work skills**
 - [Overview](Work-Skills)
