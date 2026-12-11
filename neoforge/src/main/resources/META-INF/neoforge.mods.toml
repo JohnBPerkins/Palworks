@@ -10,7 +10,7 @@ displayName = "Cobblemon: Day's Work"
 displayURL = "https://github.com/JohnBPerkins/cobblemon-days-work"
 authors = "JohnBPerkins"
 description = '''
-Turns your Cobblemon Pokémon into workers. Send one out and it finds jobs nearby on its own: lighting furnaces, planting and harvesting crops, chopping trees, and carrying items to your chests.
+Turns your Cobblemon Pokémon into workers. Send one out or put it in a pasture, and it finds work nearby on its own: lighting furnaces, farming, chopping trees, mining, and carrying items to your chests. Workers eat from troughs, sleep in beds, and go on strike if you overwork them.
 '''
 
 [[dependencies.dayswork]]
