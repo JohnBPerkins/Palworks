@@ -128,7 +128,10 @@ public final class WorkPositions {
                 boolean nearer = distSq < bestDistSq - 1e-6;
                 boolean squareNearer = squareOn && square && distSq < bestSquareDistSq - 1e-6;
                 // Sight last: it's a ray through the level, so only for a tile that would win
-                if ((!nearer && !squareNearer) || !seesFrom(level, entity, spot, targetPos, aimY)) {
+                if ((!nearer && !squareNearer)
+                        || !(seesFrom(level, entity, spot, targetPos, aimY)
+                                || (jobType == JobType.MINE_ORE
+                                        && seesDownInto(level, entity, eyesAt(spot, entity), targetPos)))) {
                     continue;
                 }
                 if (nearer) {
@@ -204,8 +207,35 @@ public final class WorkPositions {
         if (aimY == null) {
             return true;
         }
-        Vec3 eyes = new Vec3(spot.getX() + 0.5, spot.getY() + entity.getEyeHeight(), spot.getZ() + 0.5);
-        return canSee(level, entity, eyes, target, aimY);
+        return canSee(level, entity, eyesAt(spot, entity), target, aimY);
+    }
+
+    /** Where the worker's eyes would be standing on {@code spot}. */
+    private static Vec3 eyesAt(BlockPos spot, Mob entity) {
+        return new Vec3(spot.getX() + 0.5, spot.getY() + entity.getEyeHeight(), spot.getZ() + 0.5);
+    }
+
+    /**
+     * Whether, from {@code eyes} at the mouth of a hole, a worker sees down it to {@code target} at
+     * its bottom: the hole is open straight up from the target to the height of its eyes, and it
+     * sees the hole's mouth there. Ore mined from above, down a hole a block wide (where the ore
+     * over it was mined), is out of sight to {@link #canSee}: the line to it goes through the
+     * hole's side.
+     */
+    private static boolean seesDownInto(Level level, Mob entity, Vec3 eyes, BlockPos target) {
+        int mouth = (int) Math.floor(eyes.y);
+        if (mouth <= target.getY()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos above = target.mutable();
+        for (int y = target.getY() + 1; y <= mouth; y++) {
+            above.setY(y);
+            if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
+                return false;
+            }
+        }
+        return lineReaches(
+                level, entity, eyes, new Vec3(target.getX() + 0.5, mouth + 0.5, target.getZ() + 0.5), target);
     }
 
     /** How far inside a target block's top its top is looked at, in blocks. */
@@ -385,7 +415,9 @@ public final class WorkPositions {
             double below = hanging
                     ? HANGING_FRUIT_REACH_DOWN + 1.0
                     : jobType == JobType.MINE_BOULDER ? boulderReach(entity) : WORK_HEIGHT_REACH;
-            if (dy < -below || dy > WORK_HEIGHT_REACH) {
+            // Ore is mined down a hole too, from its mouth: as far down as a boulder is mined up
+            double above = jobType == JobType.MINE_ORE ? boulderReach(entity) : WORK_HEIGHT_REACH;
+            if (dy < -below || dy > above) {
                 return false;
             }
             Direction facing = stationFacing(level, targetPos);
@@ -398,7 +430,10 @@ public final class WorkPositions {
             }
         }
         return stance.reaches(entity.getBbWidth() / 2.0, gapTo(entity, target))
-                && (aimY == null || canSee(level, entity, entity.getEyePosition(), targetPos, aimY));
+                && (aimY == null
+                        || canSee(level, entity, entity.getEyePosition(), targetPos, aimY)
+                        || (jobType == JobType.MINE_ORE
+                                && seesDownInto(level, entity, entity.getEyePosition(), targetPos)));
     }
 
     /**
@@ -437,9 +472,11 @@ public final class WorkPositions {
 
     /** The heights each tile is tried at for this job: see {@link #SLOPE_STEPS} and the ones after it. */
     private static int[] stepsFor(JobType jobType, Mob entity) {
-        // Ore in a cave wall or a cliff, as a crystal on one, may be up to a block over its head
-        if (jobType == JobType.MINE_CRYSTAL || jobType == JobType.MINE_ORE) {
+        if (jobType == JobType.MINE_CRYSTAL) {
             return CRYSTAL_STEPS;
+        }
+        if (jobType == JobType.MINE_ORE) {
+            return oreSteps(entity);
         }
         return jobType == JobType.MINE_BOULDER ? boulderSteps(entity) : SLOPE_STEPS;
     }
@@ -455,6 +492,21 @@ public final class WorkPositions {
         steps[1] = 1;
         for (int i = 1; i <= down; i++) {
             steps[i + 1] = -i;
+        }
+        return steps;
+    }
+
+    /**
+     * Heights tried for each tile round ore: as {@link #CRYSTAL_STEPS} (ore in a cave wall or a
+     * cliff, as a crystal on one, may be up to a block over its head), then on up as far as the
+     * miner reaches down ({@link #boulderReach}), for ore down a hole, mined from its mouth.
+     */
+    private static int[] oreSteps(Mob entity) {
+        int down = (int) Math.floor(boulderReach(entity));
+        int[] steps = new int[CRYSTAL_STEPS.length + Math.max(0, down - 1)];
+        System.arraycopy(CRYSTAL_STEPS, 0, steps, 0, CRYSTAL_STEPS.length);
+        for (int dy = 2; dy <= down; dy++) {
+            steps[CRYSTAL_STEPS.length + dy - 2] = dy;
         }
         return steps;
     }
