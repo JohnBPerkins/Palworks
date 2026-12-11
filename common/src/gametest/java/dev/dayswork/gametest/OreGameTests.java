@@ -1,5 +1,6 @@
 package dev.dayswork.gametest;
 
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import dev.dayswork.crystal.MiningTool;
 import dev.dayswork.job.JobChecks;
 import dev.dayswork.job.JobType;
@@ -91,11 +92,12 @@ public class OreGameTests {
         });
     }
 
-    @GameTest(template = Templates.EMPTY, batch = "ore_miner_2", timeoutTicks = 1200)
-    public void aMinerFollowsAVeinDownTheHoleItLeaves(GameTestHelper helper) {
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_2", timeoutTicks = 1000)
+    public void oreDownAHoleTooDeepToTouchIsLeft(GameTestHelper helper) {
         Workers.isolate(helper);
         // Ground four blocks deep, with a vein of iron two blocks down from its top, the top one
-        // open to the sky: once that's mined, the one under it is at the bottom of a hole
+        // open to the sky: once that's mined, the one under it is at the bottom of a hole a block
+        // wide, two below the feet of a miner at its edge, where its Pound can't touch it
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 for (int y = 0; y < 4; y++) {
@@ -108,14 +110,33 @@ public class OreGameTests {
         helper.setBlock(top.below(), Blocks.IRON_ORE);
         Workers.sendOut(helper, "dugtrio level=30", new BlockPos(1, 4, 1));
 
-        helper.succeedWhen(() -> {
+        helper.runAfterDelay(800, () -> {
             helper.assertBlockPresent(Blocks.AIR, top);
-            helper.assertBlockPresent(Blocks.AIR, top.below());
-            helper.assertBlockPresent(Blocks.STONE, top.below(2));
+            helper.assertBlockPresent(Blocks.IRON_ORE, top.below());
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 helper.assertBlockPresent(Blocks.STONE, top.relative(side));
-                helper.assertBlockPresent(Blocks.STONE, top.below().relative(side));
             }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_1", timeoutTicks = 900)
+    public void aSmallMinerLeavesOreOverItsHead(GameTestHelper helper) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        // Coal on a pillar of stone, a block over the ground, and coal at its feet
+        BlockPos high = ORE.above();
+        helper.setBlock(ORE, Blocks.STONE);
+        helper.setBlock(high, Blocks.COAL_ORE);
+        BlockPos low = ORE.west(3);
+        helper.setBlock(low, Blocks.COAL_ORE);
+        PokemonEntity diglett = Workers.sendOut(helper, "diglett level=20", START);
+        helper.assertTrue(diglett.getBbHeight() < 1, "Diglett is under a block tall");
+
+        helper.runAfterDelay(700, () -> {
+            helper.assertBlockPresent(Blocks.AIR, low);
+            helper.assertBlockPresent(Blocks.COAL_ORE, high);
+            helper.succeed();
         });
     }
 
