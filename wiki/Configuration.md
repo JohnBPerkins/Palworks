@@ -39,10 +39,9 @@ settings that aren't per-Pokémon:
 ```
 
 - **`party_work_on_by_default`**, **`pasture_work_on_by_default`**: whether a Pokémon's work
-  starts switched on in your party, and in a pasture. By default it's on in both, so a Pokémon with
-  a work skill goes straight to work (you switch one off from its interact wheel). Each Pokémon has a switch for each place (see
-  [Workers](Workers#switching-work-on-and-off)); these set them for Pokémon Day's Work hasn't seen
-  yet, so changing them doesn't switch any others.
+  starts switched on in your party, and in a pasture (see
+  [Workers](Workers#switching-work-on-and-off)). They only set it for Pokémon Day's Work hasn't
+  seen yet, so changing them doesn't switch any others.
 - **`work_range_horizontal`** (8 to 64): how many blocks out each way a worker looks for and takes
   jobs. Bigger ranges scan more of the world each tick.
 - **`work_range_vertical`** (4 to 64): how many blocks up and down it does.
@@ -51,7 +50,7 @@ settings that aren't per-Pokémon:
 - **`pickup_radius`** (1 to 8): how far round where dropped items landed a transporter collects
   them in one go, going up to each in turn.
 - **`fertilize_chance_per_level`** (0 to 0.2): the chance that watering a crop also fertilizes it,
-  for each of the waterer's [Watering levels](Suitabilities#work-levels): at 0.1, a level 1 Squirtle fertilizes
+  for each of the waterer's [Watering levels](Work-Skills#work-levels): at 0.1, a level 1 Squirtle fertilizes
   10% of the crops it waters, a level 3 Blastoise 30%.
 - **`watering_cooldown_seconds`** (5 to 600): how long after a crop is watered until it can be
   watered again. Crops watered before a restart can be watered again straight away.
@@ -75,7 +74,7 @@ settings that aren't per-Pokémon:
   - **`enabled`**: `false` turns mood off: no strikes.
   - **`work_per_point`** (1 to 500): how many units of work (as for hunger) take a point off.
   - **`hungry_drain_per_day`**, **`tired_drain_per_day`** (0 to 1000): the points a worker loses
-    over a Minecraft day while Hungry, or while Tired.
+    over a Minecraft day while out of food, or while Tired.
   - **`recovery_per_day`** (0 to 1000): the points it gains back over a day while it's neither,
     and not at work.
   - **`unhappy_below`** (0 to 100): the mood below which it shows it's unhappy, a warning that
@@ -89,21 +88,13 @@ for every setting. Your file is left as it is for you to fix, and a copy is kept
 that isn't a setting (a misspelt one, say) does nothing: the server logs a warning naming it, and
 uses the rest of the file. Changes to the file apply the next time the server starts.
 
-Admins (OP level 2, or the server console) can also change them in game, straight away. Each
-setting is named by its place in the file, and the change is written to the file:
-
-- `/dayswork config get [<setting>]`: one setting, or all of them, with their defaults.
-- `/dayswork config set <setting> <value>`: e.g. `/dayswork config set hunger.enabled false`. Values
-  must be in the same ranges as in the file.
-- `/dayswork config reset <setting>` or `/dayswork config reset all`: back to the defaults.
-
-The display settings in `config/dayswork-client.json` are each player's own, so they're only
-changed in that file.
+Admins can also change them in game, straight away, with `/dayswork config` (see
+[Commands](Commands#settings)).
 
 ## Display settings
 
 `config/dayswork-client.json` (written with the defaults the first time the game starts) holds each
-player's own display settings:
+player's own display settings. It's only changed in the file:
 
 ```json
 {
@@ -111,7 +102,5 @@ player's own display settings:
 }
 ```
 
-- **`show_status_icons`**: whether Pokémon show over their heads what's holding their work back (a
-  half hunger shank when they're out of food, a "z" when they're Tired, a sad face when they're
-  unhappy, an angry red face when they're on strike and a chest when they have nowhere to put what they carry), and a moon while they're asleep, if their
-  species has no sleep animation to show it.
+- **`show_status_icons`**: whether Pokémon show the [icons over their heads](Workers#what-the-icons-mean)
+  (out of food, Tired, asleep, unhappy, on strike, nowhere to put what they carry).

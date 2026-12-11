@@ -5,7 +5,7 @@ servers can change them without code. `/reload` applies changes.
 
 ## Work skills
 
-Which work a Pokémon can do (its [work skills](Suitabilities), which the files call suitabilities)
+Which work a Pokémon can do (its [work skills](Work-Skills), which the files call suitabilities)
 comes from datapack files, one per work skill:
 `data/<namespace>/dayswork/suitability/<skill>.json`. For example, part of the default
 `data/dayswork/dayswork/suitability/lumbering.json`:
@@ -19,7 +19,7 @@ comes from datapack files, one per work skill:
 
 - **`types`**: every Pokémon of that type has the skill. Types are named as in Cobblemon (`fire`,
   `fighting`, …). The number (1 to 5) is added to the Pokémon's
-  [work level](Suitabilities#work-levels): `1` is the usual, `2` gives one more.
+  [work level](Work-Skills#work-levels): `1` is the usual, `2` gives one more.
 - **`species`**: extra species that have it. The number (1 to 5) works as a type's does: `1` is
   the level its stats give, `2` one more. It's used instead of what the species' types give for that
   skill. A species without a namespace is Cobblemon's (`scizor` = `cobblemon:scizor`). `0` takes the
@@ -35,11 +35,10 @@ the same type or species a level, the higher one wins, and a species' `0` wins o
 `"replace": true` to a file to use only it for that skill, ignoring the other namespaces' files. To
 change a default, put a file at the same path as ours in your datapack.
 
-The work skills are `kindling`, `watering`, `planting`, `generating_electricity`, `handiwork`,
-`gathering`, `lumbering`, `mining`, `unearthing`, `medicine_production`, `healing`, `cooling`, `transporting`, `nether` and
-`farming`. The defaults are in
+The work skills are `kindling`, `watering`, `planting`, `gathering`, `nether` (Nether Work),
+`lumbering`, `transporting`, `mining` and `unearthing`. The defaults are in
 [`common/src/main/resources/data/dayswork/dayswork/suitability`](https://github.com/JohnBPerkins/cobblemon-days-work/tree/main/common/src/main/resources/data/dayswork/dayswork/suitability),
-and the [work skill pages](Suitabilities#every-work-skill) list who they give each skill to.
+and the [work skill pages](Work-Skills#every-work-skill) list who they give each skill to.
 
 To change a species on one server or world instead, use `/dayswork suitability` (see
 [Commands](Commands#work-skills)).
@@ -104,7 +103,7 @@ file per kind of boulder: `data/<namespace>/dayswork/boulders/<kind>.json`. For 
 ```json
 {
   "types": ["fire"],
-  "species": ["cobblemon:rolycoly", "cobblemon:groudon"],
+  "species": ["cobblemon:groudon"],
   "pattern": "graded",
   "stone": { "minecraft:basalt": 3, "minecraft:blackstone": 3, "minecraft:netherrack": 2 },
   "ores": { "minecraft:coal_ore": 4, "minecraft:nether_quartz_ore": 3, "minecraft:nether_gold_ore": 3, "minecraft:ancient_debris": 1 }
@@ -165,3 +164,17 @@ tooltip still says Gathering and Watering).
 ## Work animations
 
 A datapack can give a species its own work animations. See [Work Animations](Work-Animations).
+
+## Advancements
+
+The [advancements](Advancements) are ordinary datapack files, in
+`data/dayswork/advancement/workers/`, so a datapack can change them or add more. Day's Work adds three triggers for them:
+
+- `dayswork:worker_job`: one of your workers did some work. Optional conditions: `jobs` (job type
+  ids such as `chop_tree`), `skill` (a work skill id such as `nether`), `min_level` (the worker's
+  level in that skill, or with no `skill` in every skill the job took), `blocks` (the block it
+  worked: an id, a list or a `#tag`), `min_amount` (a felled tree's logs) and `labels` (Cobblemon
+  species labels such as `legendary`, any of them).
+- `dayswork:worker_event`: `event` is one of `ate`, `slept_in_bed`, `napped_in_bed`,
+  `went_on_strike`, `back_to_work` and `woke_a_worker`.
+- `dayswork:workers`: at least `min` of your Pokémon are working at once.
