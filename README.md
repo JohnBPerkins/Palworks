@@ -16,12 +16,13 @@ smelting, farming, lumbering, and hauling. What a Pokémon is good at depends on
   See [Workers](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Workers).
 - **Jobs**: lighting furnaces, planting, watering and harvesting crops, nether wart, chopping trees,
   mining crystals, raising boulders out of the ground (Rock types) and mining them, and hauling to
-  chests and troughs. See [Jobs](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Jobs).
+  chests and troughs. Each work skill has a page on the wiki, starting from
+  [Work Skills](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Work-Skills).
 - **Work skills**: a Pokémon's types and species decide which work it can do, and its base stats
   how well. See [Work Skills](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Work-Skills), or look any Pokémon up in
   [Work skills by Pokémon](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Work-Skills-by-Pokemon).
-- **Hunger, sleep and mood**: workers eat from [troughs](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Hunger), sleep in
-  [beds](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Sleep), and an overworked one gets [unhappy](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Mood) and goes on strike.
+- **Hunger, sleep and mood**: workers eat from troughs, sleep in beds, and an overworked one gets
+  unhappy and goes on strike. See [Caring for Workers](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Caring-for-Workers).
 - **Data-driven**: who can do what, and what counts as work, come from datapack files and tags.
   See [Datapacks and Tags](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Datapacks-and-Tags).
 - **Multi-loader**: a shared core runs on both Fabric and NeoForge from the same codebase

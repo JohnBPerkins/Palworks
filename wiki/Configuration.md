@@ -54,7 +54,7 @@ settings that aren't per-Pokémon:
   10% of the crops it waters, a level 3 Blastoise 30%.
 - **`watering_cooldown_seconds`** (5 to 600): how long after a crop is watered until it can be
   watered again. Crops watered before a restart can be watered again straight away.
-- **`hunger`**: how workers get hungry and eat (see [Hunger](Hunger)).
+- **`hunger`**: how workers get hungry and eat (see [Caring for Workers](Caring-for-Workers#food)).
   - **`enabled`**: `false` turns hunger off: Day's Work leaves fullness entirely to Cobblemon.
   - **`work_per_fullness`** (1 to 500): how many units of work use up one point of fullness. A
     unit is a crop harvested, a seed planted, a crop watered, a furnace or brewing stand lit, a crystal mined, a
@@ -67,10 +67,10 @@ settings that aren't per-Pokémon:
     never feed, and new Pokémon start empty.
   - **`empty_work_speed`** (0.1 to 1): how fast a worker with no fullness left works and walks.
     Slowdowns add up (out of food and Tired is both taken off), down to a tenth of its speed.
-- **`sleep`**: how pastured workers sleep (see [Sleep](Sleep)).
+- **`sleep`**: how pastured workers sleep (see [Caring for Workers](Caring-for-Workers#sleep)).
   - **`enabled`**: `false` turns it off: pastured workers' sleep is then Cobblemon's alone.
   - **`tired_work_speed`** (0.1 to 1): how fast a Tired worker works and walks.
-- **`mood`**: how workers' mood goes down and back up (see [Mood](Mood)).
+- **`mood`**: how workers' mood goes down and back up (see [Caring for Workers](Caring-for-Workers#mood)).
   - **`enabled`**: `false` turns mood off: no strikes.
   - **`work_per_point`** (1 to 500): how many units of work (as for hunger) take a point off.
   - **`hungry_drain_per_day`**, **`tired_drain_per_day`** (0 to 1000): the points a worker loses

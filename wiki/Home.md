@@ -15,20 +15,27 @@ you overwork them.
 ## Start here
 
 - **[Getting Started](Getting-Started)**: install the mod and set up your first worker.
-- **[Workers](Workers)**: which Pokémon work, how far they range, switching work on and off, their
-  inventory, and what the icons mean.
-- **[Work Skills](Work-Skills)**: the work skills, which types and species have them, and how
-  well.
-- **[Work skills by Pokémon](Work-Skills-by-Pokemon)**: look up any Pokémon.
-- **[Jobs](Jobs)**: every job, and how to set it up.
-- **[Boulders](Boulders)**: what Rock types raise for miners to break up.
-
-## Looking after workers
-
-- **[Hunger](Hunger)**: work makes workers hungry; fill **troughs** and they eat from them.
-- **[Sleep](Sleep)**: pastured workers sleep in **beds**, or wake Tired.
-- **[Mood](Mood)**: overwork, hunger and no rest wear their mood down, until they go on strike.
+- **[Workers](Workers)**: which Pokémon work, where, switching work on and off, and what the icons
+  mean.
+- **[Caring for Workers](Caring-for-Workers)**: food and troughs, sleep and beds, and mood.
 - **[Advancements](Advancements)**: the Day's Work advancement tab.
+
+## Work skills
+
+The **[overview](Work-Skills)** explains how types and stats decide what a Pokémon can do, and
+**[Work skills by Pokémon](Work-Skills-by-Pokemon)** looks any Pokémon up. Each skill has a page with
+how to set it up, what its levels give, and every Pokémon that has it:
+
+| Work skill | Does |
+|---|---|
+| [Kindling](Kindling) | lights furnaces and brewing stands |
+| [Watering](Watering) | waters and fertilizes crops |
+| [Planting](Planting) | plants seeds on farmland |
+| [Gathering](Gathering) | harvests crops and cuts tall plants |
+| [Nether Work](Nether-Work) | farms nether wart, cuts nether vines |
+| [Lumbering](Lumbering) | chops and replants trees |
+| [Transporting](Transporting) | picks up drops, fills chests and troughs |
+| [Mining and Unearthing](Mining-and-Unearthing) | raise boulders, and mine them and crystals |
 
 ## Reference
 
