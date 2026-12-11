@@ -36,6 +36,7 @@ import dev.dayswork.suitability.Suitability;
 import dev.dayswork.suitability.SuitabilityData;
 import dev.dayswork.suitability.SuitabilityDetector;
 import dev.dayswork.suitability.SuitabilityOverrides;
+import dev.dayswork.worker.WorkLevelSync;
 import dev.dayswork.worker.WorkerEligibility;
 import dev.dayswork.worker.WorkerState;
 import dev.dayswork.worker.WorkerStateManager;
@@ -1311,6 +1312,25 @@ public class WorkerGameTests {
             helper.assertFalse(WorkerStateManager.hasWorkerState(pokemon), "never made a worker");
             helper.assertFalse(Hunger.pausesCobblemonDrain(pokemon), "Cobblemon drains its fullness as usual");
             helper.assertFalse(Sleep.appliesTo(pokemon, null), "it sleeps as Cobblemon has it");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY, timeoutTicks = 200)
+    public void aPokemonWhoseOnlySkillsHaveNoWorkYetIsntAWorker(GameTestHelper helper) {
+        Workers.isolate(helper);
+        // Electric: Generating Electricity, which nothing uses yet
+        PokemonEntity pikachu = Workers.sendOutPastured(helper, "pikachu level=20", new BlockPos(2, 1, 2));
+        helper.runAfterDelay(40, () -> {
+            Pokemon pokemon = pikachu.getPokemon();
+            helper.assertTrue(
+                    SuitabilityDetector.getSuitabilities(pokemon).contains(Suitability.GENERATING_ELECTRICITY),
+                    "it has a skill");
+            helper.assertFalse(WorkerEligibility.canWork(pokemon), "but no work it can do");
+            helper.assertFalse(WorkerStateManager.hasWorkerState(pokemon), "never made a worker");
+            helper.assertFalse(Hunger.pausesCobblemonDrain(pokemon), "Cobblemon drains its fullness as usual");
+            helper.assertFalse(Sleep.appliesTo(pokemon, null), "it sleeps as Cobblemon has it");
+            helper.assertTrue(WorkLevelSync.levelsOf(pokemon).isEmpty(), "the PC shows no skills or mood for it");
             helper.succeed();
         });
     }

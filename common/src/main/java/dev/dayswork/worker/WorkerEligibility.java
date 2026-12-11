@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.dayswork.config.DaysWorkConfig;
+import dev.dayswork.job.JobType;
 import dev.dayswork.job.WorkRange;
 import dev.dayswork.suitability.SuitabilityDetector;
 import java.util.UUID;
@@ -35,12 +36,14 @@ public class WorkerEligibility {
     }
 
     /**
-     * Whether it has any work it can do (a work suitability). One without isn't a worker: Day's Work
-     * leaves it entirely to Cobblemon, as it does one whose work is off. It can gain or lose its
-     * last one (an evolution, a form change, a datapack or an admin's change).
+     * Whether it has any work it can do: a work skill Day's Work has work for ({@link
+     * JobType#hasWork}). One without isn't a worker: Day's Work leaves it entirely to Cobblemon, as
+     * it does one whose work is off. So a Pikachu, whose only skill is Generating Electricity, gets no
+     * hunger, sleep or mood with nothing to do. It can gain or lose its last one (an evolution, a
+     * form change, a datapack or an admin's change).
      */
     public static boolean canWork(Pokemon pokemon) {
-        return !SuitabilityDetector.getSuitabilities(pokemon).isEmpty();
+        return SuitabilityDetector.getSuitabilities(pokemon).stream().anyMatch(JobType::hasWork);
     }
 
     /**
