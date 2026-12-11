@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
@@ -471,6 +472,34 @@ public class PickupGameTests {
             helper.assertValueEqual(openWhenDelivered[1], 1, "right half's openers as the wheat went in");
             helper.assertValueEqual(openCount(helper, left) + openCount(helper, right), 0, "open afterwards");
         });
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "deliver_lid", timeoutTicks = 600)
+    public void aTrappedChestGivesOffItsSignalWhileATransporterDeliversToIt(GameTestHelper helper) {
+        // As it does for a player: workers can work redstone by opening one (the user's choice)
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.GRASS_BLOCK);
+        BlockPos chest = new BlockPos(5, 1, 5);
+        helper.setBlock(chest, Blocks.TRAPPED_CHEST);
+        PokemonEntity pidgey = Workers.sendOut(helper, PIDGEY, TRANSPORTER);
+        carrying(pidgey, new ItemStack(Items.WHEAT, 8));
+        int[] signalWhenDelivered = {-1};
+        helper.onEachTick(() -> {
+            if (signalWhenDelivered[0] < 0 && inChest(helper, chest, Items.WHEAT) > 0) {
+                signalWhenDelivered[0] = signal(helper, chest);
+            }
+        });
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(signalWhenDelivered[0] > 0, "a signal as the wheat went in: " + signalWhenDelivered[0]);
+            helper.assertValueEqual(signal(helper, chest), 0, "no signal once it's shut");
+        });
+    }
+
+    /** The redstone signal a block gives off upwards, as a trapped chest powers what's on it. */
+    private static int signal(GameTestHelper helper, BlockPos rel) {
+        BlockPos pos = helper.absolutePos(rel);
+        return helper.getLevel().getBlockState(pos).getSignal(helper.getLevel(), pos, Direction.UP);
     }
 
     /** How many have the chest open (what lifts its lid, and a trapped chest's signal). */
