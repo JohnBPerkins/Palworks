@@ -352,7 +352,7 @@ public class WorkerAI {
                 && (entity.getNavigation().isDone() || !WorkerNavigator.isHeadingTo(entity, standPos));
         // Where exactly it stands: the middle of its tile, or of the bed it lies in (a 2 by 2 bed's
         // middle is where its four blocks meet)
-        Vec3 spot = WorkPositions.standPoint(level, targetPos, jobType, standPos);
+        Vec3 spot = WorkPositions.standPoint(level, targetPos, jobType, standPos, entity);
         double offX = entity.getX() - spot.x;
         double offZ = entity.getZ() - spot.z;
         boolean onStand =

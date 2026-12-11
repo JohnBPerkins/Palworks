@@ -170,11 +170,15 @@ public final class WorkPositions {
         if (entity.onGround() && againstOre(level, ore, entity.getBoundingBox(), reach)) {
             return entity.blockPosition();
         }
-        Predicate<BlockPos> fits = WorkerPathfinder.fitsOn(entity);
-        Predicate<BlockPos> works = spot -> fits.test(spot) && againstOre(level, ore, bodyAt(entity, spot), reach);
+        Predicate<BlockPos> works = spot -> {
+            Vec3 at = WorkerPathfinder.standPointOn(entity, spot);
+            return at != null && againstOre(level, ore, bodyAt(entity, at), reach);
+        };
         int[] heights = oreSteps(entity);
+        // From the ring touching it: a body wider than a block can't stand in the middle of one of
+        // its tiles, but can across two of them, its edge up against the ore (see standPointOn)
         int distance = stance.ringFor(entity);
-        for (int d = distance; d <= distance + EXTRA_RINGS; d++) {
+        for (int d = 1; d <= distance + EXTRA_RINGS; d++) {
             BlockPos best = null;
             double bestDistSq = Double.MAX_VALUE;
             for (BlockPos tile : ring(ore, d)) {
@@ -235,12 +239,10 @@ public final class WorkPositions {
         return stance.maxGap(entity.getBbWidth() / 2.0) + 1e-3;
     }
 
-    /** The worker's body standing in the middle of {@code spot}, on its bottom. */
-    private static AABB bodyAt(Mob entity, BlockPos spot) {
+    /** The worker's body standing at {@code at} (its middle, on the floor). */
+    private static AABB bodyAt(Mob entity, Vec3 at) {
         double half = entity.getBbWidth() / 2.0;
-        double x = spot.getX() + 0.5;
-        double z = spot.getZ() + 0.5;
-        return new AABB(x - half, spot.getY(), z - half, x + half, spot.getY() + entity.getBbHeight(), z + half);
+        return new AABB(at.x - half, at.y, at.z - half, at.x + half, at.y + entity.getBbHeight(), at.z + half);
     }
 
     /**
@@ -506,6 +508,20 @@ public final class WorkPositions {
             return bed.center(targetPos);
         }
         return Vec3.atBottomCenterOf(standPos);
+    }
+
+    /**
+     * {@link #standPoint}, for this worker's body: where on its tile it fits (see
+     * WorkerPathfinder.standPointOn), the line between two blocks for a body wider than one in a gap
+     * as wide as it, where its walk there ends.
+     */
+    public static Vec3 standPoint(Level level, BlockPos targetPos, JobType jobType, BlockPos standPos, Mob entity) {
+        Vec3 tile = standPoint(level, targetPos, jobType, standPos);
+        if (jobType == JobType.SLEEP) {
+            return tile;
+        }
+        Vec3 fits = WorkerPathfinder.standPointOn(entity, standPos);
+        return fits == null ? tile : new Vec3(fits.x, standPos.getY(), fits.z);
     }
 
     /**
