@@ -6,6 +6,7 @@ import dev.dayswork.crop.CropAdapter;
 import dev.dayswork.job.JobChecks;
 import dev.dayswork.job.JobType;
 import dev.dayswork.job.handler.JobHandlerRegistry;
+import dev.dayswork.ore.WildOre;
 import dev.dayswork.sleep.Beds;
 import dev.dayswork.tree.TreeDetector;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -72,6 +74,10 @@ public final class WorkPositions {
             return pickupStand(level, targetPos, entity);
         }
         int distance = stance.ringFor(entity);
+
+        if (jobType == JobType.MINE_ORE) {
+            return oreStand(level, targetPos, entity, stance);
+        }
 
         if (CropAdapter.isHangingFruit(level.getBlockState(targetPos))) {
             return hangingFruitStand(level, targetPos, entity, distance, JobHandlerRegistry.aimFor(jobType, entity));
@@ -148,6 +154,93 @@ public final class WorkPositions {
             }
         }
         return null;
+    }
+
+    /**
+     * Where a miner stands to mine ore: anywhere its body is against it ({@link #againstOre}).
+     * Where it is already, if it's against it there (walked up to it, or standing on it, however
+     * tight the spot). Else the nearest tile it fits on, from its stance's ring out, at each height
+     * its body could touch the ore from. Else on top of it, to dig it out from under its feet as a
+     * player digs down (the bottom of a hole a block wide): it drops into the hole, and may not
+     * climb out of a deep one (the user's choice).
+     */
+    @Nullable
+    private static BlockPos oreStand(Level level, BlockPos ore, Mob entity, WorkStance stance) {
+        double reach = oreReach(entity, stance);
+        if (entity.onGround() && againstOre(level, ore, entity.getBoundingBox(), reach)) {
+            return entity.blockPosition();
+        }
+        Predicate<BlockPos> fits = WorkerPathfinder.fitsOn(entity);
+        Predicate<BlockPos> works = spot -> fits.test(spot) && againstOre(level, ore, bodyAt(entity, spot), reach);
+        int[] heights = oreSteps(entity);
+        int distance = stance.ringFor(entity);
+        for (int d = distance; d <= distance + EXTRA_RINGS; d++) {
+            BlockPos best = null;
+            double bestDistSq = Double.MAX_VALUE;
+            for (BlockPos tile : ring(ore, d)) {
+                BlockPos spot = firstHeight(tile, heights, works);
+                if (spot == null) {
+                    continue;
+                }
+                // Ties keep ring order, so the choice doesn't flip as the worker walks
+                double distSq = entity.distanceToSqr(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+                if (distSq < bestDistSq - 1e-6) {
+                    best = spot;
+                    bestDistSq = distSq;
+                }
+            }
+            if (best != null) {
+                return best;
+            }
+        }
+        BlockPos top = ore.above();
+        return works.test(top) ? top : null;
+    }
+
+    /**
+     * Whether a miner's body, {@code body}, is against the ore at {@code ore}, to strike it with a
+     * contact move (Pound): touching the ore block, from inside the open space beside one of its
+     * faces (air, or glow lichen, a snow layer...: see {@link WildOre#isOpen}). Nothing is between
+     * them there, so the strike goes through nothing; touching it only round a corner between two
+     * blocks, or from inside one, it would. What its eyes see doesn't come into it: a tall miner
+     * strikes ore at its feet. Touching allows {@code reach} across (its stance's gap: a worker
+     * just off its tile's middle), and half a block below its feet (ore in the floor beside the
+     * slab it stands on), but nothing over its head.
+     */
+    public static boolean againstOre(Level level, BlockPos ore, AABB body, double reach) {
+        AABB near = new AABB(
+                body.minX - reach,
+                body.minY - ORE_FEET_REACH,
+                body.minZ - reach,
+                body.maxX + reach,
+                body.maxY,
+                body.maxZ + reach);
+        if (!near.intersects(new AABB(ore))) {
+            return false;
+        }
+        for (Direction side : Direction.values()) {
+            BlockPos beside = ore.relative(side);
+            if (near.intersects(new AABB(beside)) && WildOre.isOpen(level, beside)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How far below its feet a miner's body reaches ore: half a block (see {@link #againstOre}). */
+    private static final double ORE_FEET_REACH = 0.5;
+
+    /** How far across a miner's body may be from ore and still be against it: its stance's gap. */
+    private static double oreReach(Mob entity, WorkStance stance) {
+        return stance.maxGap(entity.getBbWidth() / 2.0) + 1e-3;
+    }
+
+    /** The worker's body standing in the middle of {@code spot}, on its bottom. */
+    private static AABB bodyAt(Mob entity, BlockPos spot) {
+        double half = entity.getBbWidth() / 2.0;
+        double x = spot.getX() + 0.5;
+        double z = spot.getZ() + 0.5;
+        return new AABB(x - half, spot.getY(), z - half, x + half, spot.getY() + entity.getBbHeight(), z + half);
     }
 
     /**
@@ -372,12 +465,12 @@ public final class WorkPositions {
             double offZ = entity.getZ() - middle.z;
             return Math.abs(entity.getY() - targetPos.getY()) < 1.0 && offX * offX + offZ * offZ <= BED_SETTLE_DIST_SQ;
         }
+        if (jobType == JobType.MINE_ORE) {
+            return againstOre(level, targetPos, entity.getBoundingBox(), oreReach(entity, stance));
+        }
         double dy = entity.getY() - targetPos.getY();
         List<BlockPos> target;
         Double aimY = null;
-        if (jobType == JobType.MINE_ORE && !bodyTouchesHeight(entity, dy)) {
-            return false;
-        }
         if (jobType == JobType.CHOP_TREE) {
             if (Math.abs(entity.blockPosition().getY() - targetPos.getY()) > TREE_HEIGHT_REACH) {
                 return false;
@@ -387,10 +480,7 @@ public final class WorkPositions {
             boolean hanging = CropAdapter.isHangingFruit(level.getBlockState(targetPos));
             double below = hanging
                     ? HANGING_FRUIT_REACH_DOWN + 1.0
-                    : jobType == JobType.MINE_BOULDER
-                            ? boulderReach(entity)
-                            // Ore up to its head, however tall (see bodyTouchesHeight)
-                            : jobType == JobType.MINE_ORE ? entity.getBbHeight() : WORK_HEIGHT_REACH;
+                    : jobType == JobType.MINE_BOULDER ? boulderReach(entity) : WORK_HEIGHT_REACH;
             if (dy < -below || dy > WORK_HEIGHT_REACH) {
                 return false;
             }
@@ -468,22 +558,9 @@ public final class WorkPositions {
     }
 
     /**
-     * Whether a worker standing {@code dy} above a block's bottom (below it, if negative) can touch it
-     * with its body, for a contact move: the block is in the span from the block below its feet to the
-     * top of its head. Ore is mined with Pound,
-     * which strikes the block: one out of that span it would strike through other blocks, or the air.
-     */
-    private static boolean bodyTouchesHeight(Mob entity, double dy) {
-        return dy < BELOW_FEET_REACH + 1.0 && dy > -entity.getBbHeight();
-    }
-
-    /** How far below a worker's feet it can strike a block, in blocks: one block down. */
-    private static final double BELOW_FEET_REACH = 1.0;
-
-    /**
-     * Heights tried for each tile round ore, those its body touches it from
-     * ({@link #bodyTouchesHeight}): level, a block up (the ore down at its feet), then down to where
-     * the ore is at its head, for a worker taller than a block.
+     * Heights tried for each tile round ore, those its body could touch it from (see
+     * {@link #againstOre}): level, a block up (the ore in the floor at its feet), then on down to
+     * where the ore is at its head, for a worker taller than a block.
      */
     private static int[] oreSteps(Mob entity) {
         int down = Math.max(0, (int) Math.ceil(entity.getBbHeight() - 1e-3) - 1);

@@ -13,8 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Ore out in the world that a miner can see: a block of {@code #dayswork:ores} with a side open to
- * the air, in a cave as on a cliff. Only the ore is mined, never the stone round it, and ore still
+ * Ore out in the world that a miner can see: a block of {@code #dayswork:ores} with a side open, in
+ * a cave as on a cliff. Only the ore is mined, never the stone round it, and ore still
  * buried isn't work until something opens it up. A boulder's ore is the boulder's, mined from its
  * top down like the rest of it (see {@link Boulders}), never as wild ore.
  */
@@ -38,15 +38,25 @@ public final class WildOre {
                         && Boulders.get(serverLevel).boulderAt(pos) != null);
     }
 
-    /** Whether any side of the block at {@code pos} touches air (cave air too). */
+    /**
+     * Whether any side of the block at {@code pos} is open: nothing solid there, so it's in view, air
+     * or something walked through (glow lichen, vines, a torch, grass, a snow layer). Not water or
+     * lava: a miner doesn't work under them.
+     */
     public static boolean isExposed(Level level, BlockPos pos) {
-        BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
         for (Direction side : Direction.values()) {
-            if (level.getBlockState(next.setWithOffset(pos, side)).isAir()) {
+            if (isOpen(level, pos.relative(side))) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Whether the space at {@code pos} is open beside ore: nothing solid, and no water or lava. */
+    public static boolean isOpen(Level level, BlockPos pos) {
+        BlockState there = level.getBlockState(pos);
+        return there.getFluidState().isEmpty()
+                && there.getCollisionShape(level, pos).isEmpty();
     }
 
     /** The skills mining this ore takes: Mining, and Nether work too for a Nether ore. */

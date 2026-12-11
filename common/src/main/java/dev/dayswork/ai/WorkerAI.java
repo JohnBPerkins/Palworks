@@ -376,8 +376,30 @@ public class WorkerAI {
             entity.getMoveControl().setWantedPosition(spot.x, standPos.getY(), spot.z, walkSpeed());
             return true;
         }
-        boolean arrived =
-                onStand || (inStance && (distanceSq <= ARRIVAL_DISTSQ || walkEnded)) || (walkEnded && nextToStand);
+        // Ore is struck with the body (Pound), so only from against it (WorkPositions.againstOre):
+        // never struck from where it is otherwise. On the ground on its tile, or stepped in as far as
+        // it goes, and still not against it, it gives it up as out of reach. (Not in the air: one
+        // dropping into a hole onto the ore passes over its tile before it lands against it.)
+        boolean mustBeInStance = jobType == JobType.MINE_ORE;
+        if (mustBeInStance
+                && entity.onGround()
+                && walkEnded
+                && nextToStand
+                && !inStance
+                && (onStand || state.getStepInTicks() >= STEP_IN_TICKS)) {
+            DaysWork.LOGGER.debug(
+                    "{} can't get against the ore at {} - abandoning",
+                    pokemon.getSpecies().getName(),
+                    targetPos);
+            if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
+                JobManager.getInstance(serverLevel).onJobAbandoned(pokemon, reservation, level);
+            }
+            dropJob(pokemon, entity, state);
+            return false;
+        }
+        boolean arrived = (onStand && (!mustBeInStance || inStance))
+                || (inStance && (distanceSq <= ARRIVAL_DISTSQ || walkEnded))
+                || (walkEnded && nextToStand && !mustBeInStance);
         if (arrived) {
             return workAtJob(pokemon, entity, level, state, reservation);
         }
