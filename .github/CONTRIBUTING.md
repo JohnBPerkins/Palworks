@@ -211,8 +211,8 @@ in-game check: use the dev runs above, or a normal Minecraft instance with the b
     (NeoForge) to the run's JVM arguments.
   - `info` and above for what a server admin should always see.
 - **Seeing what workers do in game** (op commands, only in development runs: `runClient`,
-  `runServer` and the in-game tests; a released jar has just `/dayswork worker enable|disable`,
-  `suitability` and `config`, see `DaysWorkCommands`):
+  `runServer` and the in-game tests; a released jar has just `/dayswork suitability` and
+  `config`, see `DaysWorkCommands`):
   - `/dayswork debug` toggles worker debugging for you. It posts job activity (assignments,
     completions) in chat, and shows every worker within 48 blocks in the world: its job icon and a
     label like `chop_tree · walking` above its head (through walls), the path it's walking, and a

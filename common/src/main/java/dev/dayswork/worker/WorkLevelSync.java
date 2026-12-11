@@ -3,6 +3,7 @@ package dev.dayswork.worker;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.dayswork.config.DaysWorkConfig;
+import dev.dayswork.job.JobType;
 import dev.dayswork.mood.Mood;
 import dev.dayswork.mood.MoodMath;
 import dev.dayswork.net.packets.DexWorkSkillsPacket;
@@ -57,11 +58,16 @@ public final class WorkLevelSync {
 
     private WorkLevelSync() {}
 
-    /** A Pokémon's level for each job it can do. Empty if it can't do any. */
+    /**
+     * A Pokémon's level for each skill it has that there's work for (see JobType.hasWork). Empty if
+     * it has none, so the PC and summary show neither skills nor a mood for one that can't work.
+     */
     public static Map<Suitability, Integer> levelsOf(Pokemon pokemon) {
         Map<Suitability, Integer> levels = new EnumMap<>(Suitability.class);
         for (Suitability job : SuitabilityDetector.getSuitabilities(pokemon)) {
-            levels.put(job, SuitabilityDetector.getSuitabilityLevel(pokemon, job));
+            if (JobType.hasWork(job)) {
+                levels.put(job, SuitabilityDetector.getSuitabilityLevel(pokemon, job));
+            }
         }
         return levels;
     }

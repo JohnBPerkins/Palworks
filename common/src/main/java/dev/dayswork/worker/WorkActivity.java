@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public record WorkActivity(Phase phase, @Nullable JobType job) {
 
     public enum Phase {
-        /** Work switched off (interact wheel toggle or {@code /dayswork worker disable}). */
+        /** Work switched off (from the interact wheel). */
         OFF,
         /** On, but no job right now. */
         IDLE,

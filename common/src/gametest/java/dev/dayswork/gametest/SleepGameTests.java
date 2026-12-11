@@ -53,6 +53,7 @@ public class SleepGameTests {
     private static final long MIDNIGHT = 18_000;
     private static final BlockPos BED = new BlockPos(5, 1, 5);
     private static final String SQUIRTLE = "squirtle level=20";
+    private static final String CHARMANDER = "charmander level=20";
     private static final String WOKEN = "sleep_woken";
     private static final String ASLEEP_IN_BED = "asleep in the bed";
 
@@ -89,15 +90,15 @@ public class SleepGameTests {
         Workers.isolate(helper);
         helper.setBlock(BED, ModBlocks.STRAW_BED.get());
         PokemonEntity squirtle = Workers.sendOutPastured(helper, SQUIRTLE, new BlockPos(1, 1, 1));
-        PokemonEntity pichu = Workers.sendOutPastured(helper, "pichu level=20", new BlockPos(1, 1, 6));
+        PokemonEntity charmander = Workers.sendOutPastured(helper, CHARMANDER, new BlockPos(1, 1, 6));
         setTime(helper, MIDNIGHT);
 
-        PokemonEntity[] sleepers = {squirtle, pichu};
+        PokemonEntity[] sleepers = {squirtle, charmander};
         helper.startSequence()
                 .thenWaitUntil(() -> {
                     helper.assertTrue(
-                            stateOf(squirtle).isAsleep() && stateOf(pichu).isAsleep(), "both asleep");
-                    helper.assertTrue(inBed(squirtle) != inBed(pichu), "one in the bed, the other not");
+                            stateOf(squirtle).isAsleep() && stateOf(charmander).isAsleep(), "both asleep");
+                    helper.assertTrue(inBed(squirtle) != inBed(charmander), "one in the bed, the other not");
                     for (PokemonEntity sleeper : sleepers) {
                         helper.assertTrue(
                                 posedAsleep(sleeper), sleeper.getPokemon().getSpecies() + " lies asleep");
@@ -113,15 +114,15 @@ public class SleepGameTests {
                 })
                 .thenExecute(() -> {
                     boolean squirtleTired = stateOf(squirtle).isTired();
-                    PokemonEntity bedSleeper = squirtleTired ? pichu : squirtle;
-                    PokemonEntity groundSleeper = squirtleTired ? squirtle : pichu;
+                    PokemonEntity bedSleeper = squirtleTired ? charmander : squirtle;
+                    PokemonEntity groundSleeper = squirtleTired ? squirtle : charmander;
                     helper.assertFalse(stateOf(bedSleeper).isTired(), "the one in the bed is rested");
                     helper.assertTrue(stateOf(groundSleeper).isTired(), "the other is Tired");
                     helper.assertTrue(
                             WorkSpeed.of(groundSleeper.getPokemon(), stateOf(groundSleeper)) < 1, "and slower");
                 })
                 .thenWaitUntil(() -> {
-                    PokemonEntity groundSleeper = stateOf(squirtle).isTired() ? squirtle : pichu;
+                    PokemonEntity groundSleeper = stateOf(squirtle).isTired() ? squirtle : charmander;
                     helper.assertTrue(groundSleeper.getAspects().contains(WorkerStatus.TIRED.aspect()), "showing it");
                 })
                 .thenSucceed();
@@ -750,27 +751,26 @@ public class SleepGameTests {
         helper.setBlock(small, ModBlocks.STRAW_BED.get());
         // A wool one, the nicer kind, which sleeps as a straw one does
         placeBed(helper, (WorkerBedBlock) ModBlocks.woolBed(DyeColor.RED, 3).get(), huge);
-        PokemonEntity bouffalant = Workers.sendOutPastured(helper, "bouffalant level=30", new BlockPos(1, 1, 1));
-        PokemonEntity pichu = Workers.sendOutPastured(helper, "pichu level=20", new BlockPos(3, 1, 6));
+        PokemonEntity venusaur = Workers.sendOutPastured(helper, "venusaur level=30", new BlockPos(1, 1, 1));
+        PokemonEntity charmander = Workers.sendOutPastured(helper, CHARMANDER, new BlockPos(3, 1, 6));
         setTime(helper, MIDNIGHT);
 
         helper.succeedWhen(() -> {
-            helper.assertTrue(inBed(bouffalant), "Bouffalant asleep in a bed");
-            helper.assertTrue(inBed(pichu), "Pichu asleep in a bed");
+            helper.assertTrue(inBed(venusaur), "Venusaur asleep in a bed");
+            helper.assertTrue(inBed(charmander), "Charmander asleep in a bed");
             helper.assertTrue(
-                    stateOf(bouffalant).getCurrentReservation().getStationPos().equals(helper.absolutePos(huge)),
-                    "Bouffalant (2.3 wide) in the huge one");
+                    stateOf(venusaur).getCurrentReservation().getStationPos().equals(helper.absolutePos(huge)),
+                    "Venusaur (2.2 wide) in the huge one");
             helper.assertTrue(
-                    stateOf(pichu).getCurrentReservation().getStationPos().equals(helper.absolutePos(small)),
-                    "Pichu in the small one, leaving the huge one for Bouffalant");
+                    stateOf(charmander).getCurrentReservation().getStationPos().equals(helper.absolutePos(small)),
+                    "Charmander in the small one, leaving the huge one for Venusaur");
             // In the middle of the huge bed
             helper.assertTrue(
-                    bouffalant
-                                    .position()
+                    venusaur.position()
                                     .distanceToSqr(helper.absoluteVec(
                                             new net.minecraft.world.phys.Vec3(5.5, 1 + WorkerBedBlock.HEIGHT, 2.5)))
                             < 1e-4,
-                    "lying in its very middle, on top: " + bouffalant.position());
+                    "lying in its very middle, on top: " + venusaur.position());
         });
     }
 
@@ -785,7 +785,7 @@ public class SleepGameTests {
     public void partyAndSwitchedOffWorkersDontSleep(GameTestHelper helper) {
         Workers.isolate(helper);
         PokemonEntity party = Workers.sendOut(helper, SQUIRTLE, new BlockPos(1, 1, 1));
-        PokemonEntity off = Workers.sendOutPastured(helper, "pichu level=20", new BlockPos(6, 1, 6));
+        PokemonEntity off = Workers.sendOutPastured(helper, CHARMANDER, new BlockPos(6, 1, 6));
         WorkerStateManager.setEnabled(off.getPokemon(), false);
         setTime(helper, MIDNIGHT);
         helper.runAfterDelay(200, () -> {
@@ -835,20 +835,20 @@ public class SleepGameTests {
     @GameTest(template = Templates.EMPTY, batch = "sleep_no_pose", timeoutTicks = 400)
     public void aSpeciesWithNoSleepAnimationStillSleeps(GameTestHelper helper) {
         Workers.isolate(helper);
-        PokemonEntity herdier = Workers.sendOutPastured(helper, "herdier level=20", new BlockPos(1, 1, 1));
-        helper.assertFalse(Sleep.hasSleepPose(herdier), "Cobblemon has Herdier never sleep");
+        PokemonEntity bellossom = Workers.sendOutPastured(helper, "bellossom level=20", new BlockPos(1, 1, 1));
+        helper.assertFalse(Sleep.hasSleepPose(bellossom), "Cobblemon has Bellossom never sleep");
         setTime(helper, MIDNIGHT);
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(stateOf(herdier).isAsleep(), "asleep all the same"))
-                .thenExecute(() -> helper.assertFalse(posedAsleep(herdier), "in its normal pose"))
+                .thenWaitUntil(() -> helper.assertTrue(stateOf(bellossom).isAsleep(), "asleep all the same"))
+                .thenExecute(() -> helper.assertFalse(posedAsleep(bellossom), "in its normal pose"))
                 .thenIdle(10)
                 .thenExecute(() -> setTime(helper, MORNING))
-                .thenWaitUntil(() -> helper.assertFalse(stateOf(herdier).isAsleep(), "awake"))
-                .thenExecute(() -> helper.assertTrue(stateOf(herdier).isTired(), "and Tired: no bed"))
-                // By day it's asked whether Cobblemon has it napping: Herdier's brain hasn't even the
+                .thenWaitUntil(() -> helper.assertFalse(stateOf(bellossom).isAsleep(), "awake"))
+                .thenExecute(() -> helper.assertTrue(stateOf(bellossom).isTired(), "and Tired: no bed"))
+                // By day it's asked whether Cobblemon has it napping: Bellossom's brain hasn't even the
                 // memory (Cobblemon never lets it sleep), and asking used to crash the server
                 .thenIdle(60)
-                .thenExecute(() -> helper.assertFalse(Sleep.cobblemonHasItAsleep(herdier), "not napping"))
+                .thenExecute(() -> helper.assertFalse(Sleep.cobblemonHasItAsleep(bellossom), "not napping"))
                 .thenSucceed();
     }
 
@@ -970,7 +970,7 @@ public class SleepGameTests {
         helper.setBlock(furnacePos, Blocks.FURNACE);
         var furnace = (AbstractFurnaceBlockEntity) helper.getBlockEntity(furnacePos);
         furnace.setItem(0, new ItemStack(Items.RAW_IRON, 64)); // smelting for a long while
-        PokemonEntity charmander = Workers.sendOutPastured(helper, "charmander level=20", new BlockPos(1, 1, 1));
+        PokemonEntity charmander = Workers.sendOutPastured(helper, CHARMANDER, new BlockPos(1, 1, 1));
 
         helper.startSequence()
                 .thenWaitUntil(() -> {
