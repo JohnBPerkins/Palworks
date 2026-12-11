@@ -1,7 +1,8 @@
 name: Wiki
 
-# The GitHub wiki is built from this repo: the pages in wiki/, with their generated tables, plus a
-# page per work skill listing every Pokémon that can do it (`./gradlew :common:generateWiki`). On a
+# The GitHub wiki is built from this repo: the pages in wiki/, with their generated tables (each work
+# skill's page lists every Pokémon that can do it), plus a page of every Pokémon's work skills
+# (`./gradlew :common:generateWiki`). On a
 # PR this builds it (failing on a broken link or marker) and uploads it to look at; on main it also
 # replaces the wiki with it. Edits made in GitHub's wiki editor are overwritten: change wiki/.
 
