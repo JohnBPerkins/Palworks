@@ -21,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
  * pickaxe the miner's level stands for; Nether ores Nether work too.
  */
 public class OreGameTests {
+    private static final String DIGLETT = "diglett level=20"; // Mining 1 (a wooden pickaxe), no Unearthing
     private static final BlockPos START = new BlockPos(1, 1, 1);
     private static final BlockPos ORE = new BlockPos(5, 1, 5);
 
@@ -48,6 +49,11 @@ public class OreGameTests {
         helper.setBlock(ORE.north(), Blocks.STONE);
         helper.setBlock(ORE.above(), Blocks.CAVE_AIR);
         helper.assertTrue(isWork(helper, ORE), "ore open to a cave");
+        // In view under a snow layer (or beside glow lichen, grass, a torch...), but not under water
+        helper.setBlock(ORE.above(), Blocks.SNOW);
+        helper.assertTrue(isWork(helper, ORE), "ore under a snow layer");
+        helper.setBlock(ORE.above(), Blocks.WATER);
+        helper.assertFalse(isWork(helper, ORE), "ore under water");
         helper.setBlock(ORE.above(), Blocks.STONE);
         helper.setBlock(ORE, Blocks.STONE);
         helper.assertFalse(isWork(helper, ORE), "stone, open or not");
@@ -92,12 +98,12 @@ public class OreGameTests {
         });
     }
 
-    @GameTest(template = Templates.EMPTY, batch = "ore_miner_2", timeoutTicks = 1000)
-    public void oreDownAHoleTooDeepToTouchIsLeft(GameTestHelper helper) {
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_1", timeoutTicks = 1200)
+    public void aMinerDigsDownAVein(GameTestHelper helper) {
         Workers.isolate(helper);
-        // Ground four blocks deep, with a vein of iron two blocks down from its top, the top one
+        // Ground four blocks deep, with a vein of coal two blocks down from its top, the top one
         // open to the sky: once that's mined, the one under it is at the bottom of a hole a block
-        // wide, two below the feet of a miner at its edge, where its Pound can't touch it
+        // wide, with nowhere beside it to stand, so it's mined from on top of it
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 for (int y = 0; y < 4; y++) {
@@ -106,17 +112,36 @@ public class OreGameTests {
             }
         }
         BlockPos top = new BlockPos(5, 3, 5);
-        helper.setBlock(top, Blocks.IRON_ORE);
-        helper.setBlock(top.below(), Blocks.IRON_ORE);
-        Workers.sendOut(helper, "dugtrio level=30", new BlockPos(1, 4, 1));
+        helper.setBlock(top, Blocks.COAL_ORE);
+        helper.setBlock(top.below(), Blocks.COAL_ORE);
+        Workers.sendOut(helper, DIGLETT, new BlockPos(1, 4, 1));
 
-        helper.runAfterDelay(800, () -> {
+        helper.succeedWhen(() -> {
             helper.assertBlockPresent(Blocks.AIR, top);
-            helper.assertBlockPresent(Blocks.IRON_ORE, top.below());
+            helper.assertBlockPresent(Blocks.AIR, top.below());
+            helper.assertBlockPresent(Blocks.STONE, top.below(2));
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 helper.assertBlockPresent(Blocks.STONE, top.relative(side));
+                helper.assertBlockPresent(Blocks.STONE, top.below().relative(side));
             }
-            helper.succeed();
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_2", timeoutTicks = 600)
+    public void aMinerOnOreMinesItFromUnderItsFeet(GameTestHelper helper) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        // Coal in the floor, the miner sent out on top of it: there's room beside it, but it digs
+        // it out from where it stands, and drops into the hole
+        BlockPos coal = new BlockPos(5, 0, 5);
+        helper.setBlock(coal, Blocks.COAL_ORE);
+        PokemonEntity miner = Workers.sendOut(helper, DIGLETT, coal.above());
+
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, coal);
+            helper.assertTrue(
+                    miner.blockPosition().equals(helper.absolutePos(coal)),
+                    "the miner dropped into the hole, at " + helper.relativePos(miner.blockPosition()));
         });
     }
 
@@ -130,7 +155,7 @@ public class OreGameTests {
         helper.setBlock(high, Blocks.COAL_ORE);
         BlockPos low = ORE.west(3);
         helper.setBlock(low, Blocks.COAL_ORE);
-        PokemonEntity diglett = Workers.sendOut(helper, "diglett level=20", START);
+        PokemonEntity diglett = Workers.sendOut(helper, DIGLETT, START);
         helper.assertTrue(diglett.getBbHeight() < 1, "Diglett is under a block tall");
 
         helper.runAfterDelay(700, () -> {
@@ -161,7 +186,7 @@ public class OreGameTests {
         BlockPos iron = ORE.west(3);
         helper.setBlock(coal, Blocks.COAL_ORE);
         helper.setBlock(iron, Blocks.IRON_ORE);
-        Workers.sendOut(helper, "diglett level=20", START); // Mining 1 (a wooden pickaxe), and no Unearthing
+        Workers.sendOut(helper, DIGLETT, START);
 
         helper.runAfterDelay(700, () -> {
             helper.assertBlockPresent(Blocks.AIR, coal);

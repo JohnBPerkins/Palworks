@@ -34,6 +34,7 @@
       "dev.dayswork.gametest.CrystalGameTests",
       "dev.dayswork.gametest.BoulderGameTests",
       "dev.dayswork.gametest.OreGameTests",
+      "dev.dayswork.gametest.OreReachGameTests",
       "dev.dayswork.gametest.BrewingGameTests"
     ]
   },
