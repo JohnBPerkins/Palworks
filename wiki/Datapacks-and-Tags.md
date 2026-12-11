@@ -167,7 +167,7 @@ A datapack can give a species its own work animations. See [Work Animations](Wor
 
 ## Advancements
 
-The [advancements](Advancements) are ordinary datapack files, in
+Day's Work's advancements are ordinary datapack files, in
 `data/dayswork/advancement/workers/`, so a datapack can change them or add more. Day's Work adds three triggers for them:
 
 - `dayswork:worker_job`: one of your workers did some work. Optional conditions: `jobs` (job type

@@ -36,6 +36,11 @@ Workers only chop logs with natural leaves round them, and never logs touching p
 any other building block (see [Lumbering](Lumbering#your-builds-are-safe)). A build that was
 chopped was likely made only of logs, with natural leaves left touching it.
 
+## I didn't get an advancement
+
+Your workers earn Day's Work's advancements for you, but only while you're online. Nearly all of
+them come round again, so you'll get it next time.
+
 ## Does it work on servers?
 
 Yes. Day's Work goes on the server and every player's game, along with Cobblemon.
