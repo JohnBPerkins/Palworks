@@ -97,7 +97,7 @@ says Kindling in its tooltip). Add to it as to the furnaces tag, in
 
 ## `#dayswork:ores`
 
-The ores [Mining](Jobs#mine-ore) workers mine where they're open to the air: by default vanilla's,
+The ores [Mining](Jobs#mine-ore) workers mine where they're in view (a side open): by default vanilla's,
 and everything in the common `#c:ores` tag, so most modded ores are already in. Add to it as to the
 furnaces tag, in `data/dayswork/tags/block/ores.json`. To keep miners off an ore, take it out with a
 datapack that replaces the tag.

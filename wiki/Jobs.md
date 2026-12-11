@@ -263,7 +263,7 @@ your party ground near you.
 Miners break boulders down a block at a time, from the top. A small miner climbs the boulder's
 sides, which always step up a block at a time; a big one reaches higher, up to its own height and
 two blocks more, so a Rhyperior mines a tall boulder's top from the ground. Natural stone in the world is
-never mined, and ore only where it's open to the air ([Mine ore](#mine-ore)). Each block drops what it would for a
+never mined, and ore only where it's in view ([Mine ore](#mine-ore)). Each block drops what it would for a
 player with the pickaxe the miner's [work level](Suitabilities#work-levels) stands for: stone gives
 cobblestone, and ore gives more with Fortune from level 3. Packed and blue ice are mined as with
 Silk Touch, so they drop themselves.
@@ -277,22 +277,33 @@ A Transporting worker then picks up the drops.
 ## Mine ore
 
 **Who:** Mining (Ground and Fighting types); Nether ores take Nether Work as well, as Nether trees do
-**Blocks:** ore with at least one side open to the air, in a cave as on a cliff (the
+**Blocks:** ore with at least one side open, in a cave as on a cliff (the
 [`#dayswork:ores`](Datapacks-and-Tags#daysworkores) tag)
 
-Miners take ore they can see: an ore block with a side open to the air, within their usual
-[work range](Configuration). Only the ore block is broken, never the stone round it, and ore still
-buried in the ground is left until something opens it up. A miner mines with its body (Pound), so
-it takes only ore it can touch, standing beside it: from the block below its feet up to the top of
-its head. A small Pokémon leaves ore over its head for a taller one, and ore at the bottom of a hole
-a block wide, two or more down, is left. It drops what it would for a player with
-the pickaxe the miner's [work level](Suitabilities#work-levels) stands for, with Fortune from level 3,
-and a level 1 miner's wooden pickaxe leaves iron, gold, diamond and the like for a better miner.
+Miners take ore they can see: an ore block with a side open, within their usual
+[work range](Configuration). Open means nothing solid there: air, or something you walk through
+like glow lichen, vines, grass, a torch or a snow layer. Ore under water or lava isn't mined, and ore
+still buried in the ground is left until something opens it up. Only the ore block is broken, never
+the stone round it.
+
+A miner strikes ore with its body (Pound), so it takes only ore it can touch from the open space
+beside it: from the floor at its feet up to the top of its head. A tall Pokémon takes ore higher up a
+wall, and a small one leaves it for a taller one. A wide Pokémon that can't fit into a narrow tunnel
+or hole leaves the ore inside. A miner never strikes ore from anywhere it can't touch it.
+
+Where there's nowhere beside the ore to stand, at the bottom of a hole a block wide, a miner that
+fits stands on top of it and digs it out from under its feet, as you would. A miner already standing
+on ore mines it from there. It drops into the hole, so it can follow a vein down, but it can't climb
+out of a hole more than a block deep: you may have to dig a pastured miner out.
+
+Ore drops what it would for a player with the pickaxe the miner's
+[work level](Suitabilities#work-levels) stands for, with Fortune from level 3. A level 1 miner's
+wooden pickaxe leaves iron, gold, diamond and the like for a better miner.
 
 No worker ever breaks a block that can't be broken, like bedrock, even if a datapack or another
 mod's tag lists it as ore.
 
-A boulder's ore is never mined this way, even where it's open to the air: boulders are mined from
+A boulder's ore is never mined this way, even where it's in view: boulders are mined from
 the top down. Ore blocks you've placed yourself, in a build, are mined too where they're open to the
 air, as the mod can't tell them from the world's.
 
