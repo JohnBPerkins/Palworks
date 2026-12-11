@@ -37,6 +37,7 @@ public class OreReachGameTests {
     private static final String HOLE = "ore_reach_hole";
     private static final String TUNNEL = "ore_reach_tunnel";
     private static final String NETHER = "ore_reach_nether";
+    private static final String WIDE = "ore_reach_wide";
 
     private static final BlockPos START = new BlockPos(1, 1, 1);
     /** Where the ore is in most scenes, near the middle of the area. */
@@ -278,6 +279,62 @@ public class OreReachGameTests {
         floorScene(helper);
         helper.setBlock(ORE.above(), Blocks.SNOW);
         succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, MACHOP, START), ORE);
+    }
+
+    // ---- Room as wide as the body needs, not a block more ----
+
+    /**
+     * A tunnel two blocks wide and three high into a block of stone, coal in its floor at the far
+     * end: room for a body up to two wide, if it stands across the two.
+     */
+    private static BlockPos wideTunnelScene(GameTestHelper helper) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        stone(helper, new BlockPos(2, 1, 1), new BlockPos(7, 4, 7));
+        for (int x = 2; x <= 7; x++) {
+            for (int y = 1; y <= 3; y++) {
+                helper.setBlock(new BlockPos(x, y, 4), Blocks.AIR);
+                helper.setBlock(new BlockPos(x, y, 5), Blocks.AIR);
+            }
+        }
+        BlockPos coal = new BlockPos(7, 0, 4);
+        helper.setBlock(coal, Blocks.COAL_ORE);
+        return coal;
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = WIDE, timeoutTicks = 900)
+    public void machampMinesOreAtTheEndOfATunnelTwoWide(GameTestHelper helper) {
+        BlockPos coal = wideTunnelScene(helper); // Machamp is 1.2 wide
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, MACHAMP, START), coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = WIDE, timeoutTicks = 900)
+    public void orthwormMinesOreAtTheBottomOfAHoleTwoWide(GameTestHelper helper) {
+        // A hole two by two and a block deep, coal in one corner of its floor: Orthworm (1.3 wide,
+        // 0.5 high) fits in it standing across the four blocks
+        Workers.isolate(helper);
+        stone(helper, new BlockPos(0, 0, 0), new BlockPos(7, 2, 7));
+        BlockPos coal = new BlockPos(5, 1, 4);
+        helper.setBlock(coal, Blocks.COAL_ORE);
+        for (BlockPos hole : BlockPos.betweenClosed(new BlockPos(4, 2, 4), new BlockPos(5, 2, 5))) {
+            helper.setBlock(hole, Blocks.AIR);
+        }
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, ORTHWORM, new BlockPos(1, 3, 1)), coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = WIDE, timeoutTicks = 900)
+    public void copperajahMinesOreAtTheEndOfATunnelFourWide(GameTestHelper helper) {
+        // A tunnel four blocks wide and five high, coal in its floor at the far end: Copperajah (3.5
+        // wide, 4.2 tall) fits standing across the blocks, not in the middle of any (that's five wide)
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        stone(helper, new BlockPos(2, 1, 0), new BlockPos(7, 6, 7));
+        for (BlockPos air : BlockPos.betweenClosed(new BlockPos(2, 1, 2), new BlockPos(6, 5, 5))) {
+            helper.setBlock(air, Blocks.AIR);
+        }
+        BlockPos coal = new BlockPos(6, 0, 3);
+        helper.setBlock(coal, Blocks.COAL_ORE);
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, COPPERAJAH, new BlockPos(-3, 1, 4)), coal);
     }
 
     // ---- Nether ore: Nether work as well as Mining ----
