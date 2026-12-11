@@ -13,10 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ClipContext;
@@ -27,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -204,13 +205,13 @@ public final class WorkPositions {
 
     /**
      * Whether a miner's body, {@code body}, is against the ore at {@code ore}, to strike it with a
-     * contact move (Pound): touching the ore block, from inside the open space beside one of its
-     * faces (air, or glow lichen, a snow layer...: see {@link WildOre#isOpen}), and getting into that
-     * space from where it is ({@link #reachesInto}): not through a trapdoor or a fence across the
-     * way, nor round a corner. What its eyes see doesn't come into it: a tall miner
-     * strikes ore at its feet. Touching allows {@code reach} across (its stance's gap: a worker
-     * just off its tile's middle), and half a block below its feet (ore in the floor beside the
-     * slab it stands on), but nothing over its head.
+     * contact move (Pound), as a player mining it would need to be: in reach of it, and with some of
+     * it in view ({@link #seesOre}). In reach is its body touching the ore, or touching the space
+     * beside one of its open faces ({@link WildOre#isOpenFace}) where something stands that fills
+     * only part of it, a fence or an open trapdoor: it strikes past that, as a player mines past it.
+     * Touching allows {@code reach} across (its stance's gap: a worker just off its tile's middle),
+     * and half a block below its feet (ore in the floor beside the slab it stands on), but nothing
+     * over its head. What its eyes see doesn't come into it: a tall miner strikes ore at its feet.
      */
     public static boolean againstOre(Level level, BlockPos ore, AABB body, double reach) {
         AABB near = new AABB(
@@ -220,158 +221,96 @@ public final class WorkPositions {
                 body.maxX + reach,
                 body.maxY,
                 body.maxZ + reach);
-        if (!near.intersects(new AABB(ore))) {
-            return false;
-        }
+        boolean inReach = near.intersects(new AABB(ore));
+        List<Direction> open = new ArrayList<>();
         for (Direction side : Direction.values()) {
-            BlockPos beside = ore.relative(side);
-            AABB open = new AABB(beside);
-            if (near.intersects(open) && WildOre.isOpen(level, beside) && reachesInto(level, body, beside)) {
-                return true;
+            if (WildOre.isOpenFace(level, ore, side)) {
+                open.add(side);
+                BlockPos beside = ore.relative(side);
+                inReach = inReach || (near.intersects(new AABB(beside)) && !WildOre.isOpen(level, beside));
             }
         }
-        return false;
+        return inReach && seesOre(level, ore, open, body);
     }
 
     /**
-     * Whether a body gets into the open space at {@code open} beside ore to strike it: it's in it
-     * already; or beside it, straight across along the one way they're apart, with nothing between
-     * that fills the way ({@link #straightInto}); or diagonally off it, through an open block beside
-     * it on the body's side that it gets into straight. A fence post or a slab fills only part of
-     * the way, and it reaches past; an open trapdoor, a pane, or a fence or a wall running across
-     * fills it all, as two solid blocks do meeting at a corner it would reach round.
+     * Whether some of the ore at {@code ore} is in view from {@code body}: a straight line from
+     * somewhere on the body to somewhere on one of its open faces ({@code open}) passes through
+     * nothing solid on the way, as a player sees a block to mine it. Past a fence post, over a slab,
+     * beside an open trapdoor; not through a whole block, a pane, or a trapdoor across the way. A
+     * few spots on each face (its middle and near its corners), each from the nearest spot on the
+     * body and from the nearest at the body's bottom, middle and top.
      */
-    private static boolean reachesInto(Level level, AABB body, BlockPos open) {
-        List<Direction> towardBody = towardBody(body, new AABB(open));
-        if (towardBody.size() <= STRAIGHT) {
-            return straightInto(level, body, new AABB(open));
-        }
-        if (towardBody.size() == DIAGONAL) {
-            for (Direction side : towardBody) {
-                BlockPos between = open.relative(side);
-                if (WildOre.isOpen(level, between)
-                        && towardBody(body, new AABB(between)).size() <= STRAIGHT
-                        && straightInto(level, body, new AABB(between))) {
+    private static boolean seesOre(Level level, BlockPos ore, List<Direction> open, AABB body) {
+        AABB from = body.deflate(SIGHT_INSET);
+        double[] heights = {from.minY, (from.minY + from.maxY) / 2.0, from.maxY};
+        for (Direction side : open) {
+            for (double[] spot : FACE_SPOTS) {
+                Vec3 onFace = faceSpot(ore, side, spot[0], spot[1]);
+                Vec3 nearest = new Vec3(
+                        Mth.clamp(onFace.x, from.minX, from.maxX),
+                        Mth.clamp(onFace.y, from.minY, from.maxY),
+                        Mth.clamp(onFace.z, from.minZ, from.maxZ));
+                if (clearTo(level, ore, nearest, onFace)) {
                     return true;
                 }
+                for (double y : heights) {
+                    if (clearTo(level, ore, new Vec3(nearest.x, y, nearest.z), onFace)) {
+                        return true;
+                    }
+                }
             }
         }
         return false;
     }
 
     /**
-     * The ways {@code body} is apart from {@code space} (or only touching it), each as the direction
-     * from {@code space} toward it; none if they overlap.
+     * Whether a line from {@code from} to {@code onFace}, just inside the ore, meets nothing before
+     * the ore (or nothing at all: the ore just mined).
      */
-    private static List<Direction> towardBody(AABB body, AABB space) {
-        List<Direction> ways = new ArrayList<>();
-        for (Direction.Axis axis : Direction.Axis.values()) {
-            double overlap = Math.min(body.max(axis), space.max(axis)) - Math.max(body.min(axis), space.min(axis));
-            if (overlap <= TOUCHING) {
-                boolean bodyBelow = body.max(axis) <= space.min(axis) + TOUCHING;
-                ways.add(Direction.fromAxisAndDirection(
-                        axis, bodyBelow ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE));
-            }
-        }
-        return ways;
+    private static boolean clearTo(Level level, BlockPos ore, Vec3 from, Vec3 onFace) {
+        BlockHitResult hit = level.clip(new ClipContext(
+                from, onFace, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(ore);
     }
 
     /**
-     * Whether a body apart from {@code space} one way at most gets into it straight across: nothing
-     * between them fills the way across ({@link #fillsAcross}), seen from the body.
+     * A spot on the {@code side} face of the ore block at {@code ore}, at ({@code u}, {@code v}) across
+     * it (0 to 1 each way), a hair inside the block, so a line to it ends in the ore.
      */
-    private static boolean straightInto(Level level, AABB body, AABB space) {
-        Direction.Axis[] axes = Direction.Axis.values();
-        int apart = -1;
-        double[] from = new double[axes.length];
-        double[] to = new double[axes.length];
-        for (int i = 0; i < axes.length; i++) {
-            Direction.Axis axis = axes[i];
-            double overlapFrom = Math.max(body.min(axis), space.min(axis));
-            double overlapTo = Math.min(body.max(axis), space.max(axis));
-            if (overlapTo - overlapFrom > TOUCHING) {
-                from[i] = overlapFrom;
-                to[i] = overlapTo;
-            } else {
-                apart = i;
-                from[i] = overlapTo; // apart, these are the gap's two sides
-                to[i] = overlapFrom;
+    private static Vec3 faceSpot(BlockPos ore, Direction side, double u, double v) {
+        double out = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - FACE_DEPTH : FACE_DEPTH;
+        double x;
+        double y;
+        double z;
+        switch (side.getAxis()) {
+            case X -> {
+                x = out;
+                y = u;
+                z = v;
+            }
+            case Y -> {
+                x = u;
+                y = out;
+                z = v;
+            }
+            default -> {
+                x = u;
+                y = v;
+                z = out;
             }
         }
-        if (apart < 0 || to[apart] - from[apart] <= TOUCHING) {
-            return true;
-        }
-        AABB way = new AABB(from[0], from[1], from[2], to[0], to[1], to[2]);
-        List<AABB> solid = new ArrayList<>();
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int x = (int) Math.floor(way.minX); x < way.maxX; x++) {
-            for (int y = (int) Math.floor(way.minY); y < way.maxY; y++) {
-                for (int z = (int) Math.floor(way.minZ); z < way.maxZ; z++) {
-                    at.set(x, y, z);
-                    for (AABB box :
-                            level.getBlockState(at).getCollisionShape(level, at).toAabbs()) {
-                        AABB placed = box.move(x, y, z);
-                        if (placed.intersects(way)) {
-                            solid.add(placed.intersect(way));
-                        }
-                    }
-                }
-            }
-        }
-        return !fillsAcross(solid, way, axes[apart]);
+        return new Vec3(ore.getX() + x, ore.getY() + y, ore.getZ() + z);
     }
 
-    /**
-     * Whether these boxes, seen along {@code along}, cover all of {@code way}'s face across it: nothing
-     * gets through {@code way} that way past them.
-     */
-    private static boolean fillsAcross(List<AABB> boxes, AABB way, Direction.Axis along) {
-        if (boxes.isEmpty()) {
-            return false;
-        }
-        Direction.Axis u = along == Direction.Axis.X ? Direction.Axis.Y : Direction.Axis.X;
-        Direction.Axis v = along == Direction.Axis.Z ? Direction.Axis.Y : Direction.Axis.Z;
-        double[] us = edges(boxes, way, u);
-        double[] vs = edges(boxes, way, v);
-        // Each cell between the edges is wholly in a box or wholly out of all of them: try its middle
-        for (int i = 0; i + 1 < us.length; i++) {
-            double mu = (us[i] + us[i + 1]) / 2.0;
-            for (int j = 0; j + 1 < vs.length; j++) {
-                double mv = (vs[j] + vs[j + 1]) / 2.0;
-                boolean covered = false;
-                for (AABB box : boxes) {
-                    if (box.min(u) <= mu && mu <= box.max(u) && box.min(v) <= mv && mv <= box.max(v)) {
-                        covered = true;
-                        break;
-                    }
-                }
-                if (!covered) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
+    /** The spots across an ore face {@link #seesOre} looks for: its middle, then near its corners. */
+    private static final double[][] FACE_SPOTS = {{0.5, 0.5}, {0.2, 0.2}, {0.8, 0.2}, {0.2, 0.8}, {0.8, 0.8}};
 
-    /** The boxes' edges along {@code axis}, and {@code way}'s, in order: the lines {@link #fillsAcross} cuts by. */
-    private static double[] edges(List<AABB> boxes, AABB way, Direction.Axis axis) {
-        return Stream.concat(
-                        Stream.of(way.min(axis), way.max(axis)),
-                        boxes.stream().flatMap(box -> Stream.of(box.min(axis), box.max(axis))))
-                .mapToDouble(Double::doubleValue)
-                .sorted()
-                .distinct()
-                .toArray();
-    }
+    /** How far inside the ore block a spot on its face is taken, so a line to it ends in the ore. */
+    private static final double FACE_DEPTH = 0.01;
 
-    /** Apart from a space one way at most: straight across from it (see {@link #reachesInto}). */
-    private static final int STRAIGHT = 1;
-
-    /** Apart from a space two ways: diagonally off it (see {@link #reachesInto}). */
-    private static final int DIAGONAL = 2;
-
-    /** How little apart counts as touching, in blocks (a body flush against a block face). */
-    private static final double TOUCHING = 1.0e-3;
+    /** How far in from the body's edges the spots lines are seen from are taken, to start in the open. */
+    private static final double SIGHT_INSET = 0.02;
 
     /** How far below its feet a miner's body reaches ore: half a block (see {@link #againstOre}). */
     private static final double ORE_FEET_REACH = 0.5;

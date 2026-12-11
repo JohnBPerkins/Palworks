@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -39,20 +40,33 @@ public final class WildOre {
     }
 
     /**
-     * Whether any side of the block at {@code pos} is open: nothing solid there, so it's in view, air
-     * or something walked through (glow lichen, vines, a torch, grass, a snow layer). Not water or
-     * lava: a miner doesn't work under them.
+     * Whether any side of the block at {@code pos} is open ({@link #isOpenFace}): in view, as a player
+     * sees it. Not under water or lava: a miner doesn't work under them.
      */
     public static boolean isExposed(Level level, BlockPos pos) {
         for (Direction side : Direction.values()) {
-            if (isOpen(level, pos.relative(side))) {
+            if (isOpenFace(level, pos, side)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** Whether the space at {@code pos} is open beside ore: nothing solid, and no water or lava. */
+    /**
+     * Whether the {@code side} face of the ore at {@code ore} is open: what's beside it doesn't cover
+     * all of it, so some of it is in view, as a player sees it. Air, or something walked through
+     * (glow lichen, a torch, grass, a snow layer), or something that fills only part of the space
+     * there: a fence, a wall, a slab beside it, an open trapdoor swung to one side. Not a whole
+     * block, or a slab, a carpet or a trapdoor lying flat over it; and not water or lava.
+     */
+    public static boolean isOpenFace(Level level, BlockPos ore, Direction side) {
+        BlockPos pos = ore.relative(side);
+        BlockState there = level.getBlockState(pos);
+        return there.getFluidState().isEmpty()
+                && !Block.isFaceFull(there.getCollisionShape(level, pos), side.getOpposite());
+    }
+
+    /** Whether the space at {@code pos} is wholly open: nothing solid in it, and no water or lava. */
     public static boolean isOpen(Level level, BlockPos pos) {
         BlockState there = level.getBlockState(pos);
         return there.getFluidState().isEmpty()
