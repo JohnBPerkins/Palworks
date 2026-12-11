@@ -43,7 +43,7 @@ Diamond ore comes in boulders raised at Unearthing level 4 or more.
 | Small Business | Have 5 Pokémon working at once | task |
 | Workforce | Have 15 Pokémon working at once | goal |
 
-See [work levels](Suitabilities#work-levels) for what a worker's level is.
+See [work levels](Work-Skills#work-levels) for what a worker's level is.
 
 ## Looking after workers
 
@@ -58,16 +58,4 @@ See [work levels](Suitabilities#work-levels) for what a worker's level is.
 
 Rude Awakening goes to whoever hit the worker, not its owner.
 
-## For datapacks
-
-The advancements are ordinary datapack files, in `data/dayswork/advancement/workers/`, so a
-datapack can change them or add more. Day's Work adds three triggers for them:
-
-- `dayswork:worker_job`: one of your workers did some work. Optional conditions: `jobs` (job type
-  ids such as `chop_tree`), `skill` (a work skill id such as `nether`), `min_level` (the worker's
-  level in that skill, or with no `skill` in every skill the job took), `blocks` (the block it
-  worked: an id, a list or a `#tag`), `min_amount` (a felled tree's logs) and `labels` (Cobblemon
-  species labels such as `legendary`, any of them).
-- `dayswork:worker_event`: `event` is one of `ate`, `slept_in_bed`, `napped_in_bed`,
-  `went_on_strike`, `back_to_work` and `woke_a_worker`.
-- `dayswork:workers`: at least `min` of your Pokémon are working at once.
+Datapacks can change these and add more: see [Datapacks and Tags](Datapacks-and-Tags#advancements).

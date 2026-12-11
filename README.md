@@ -18,7 +18,7 @@ smelting, farming, lumbering, and hauling. What a Pokémon is good at depends on
   mining crystals, raising boulders out of the ground (Rock types) and mining them, and hauling to
   chests and troughs. See [Jobs](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Jobs).
 - **Work skills**: a Pokémon's types and species decide which work it can do, and its base stats
-  how well. See [Suitabilities](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Suitabilities), or look any Pokémon up in
+  how well. See [Work Skills](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Work-Skills), or look any Pokémon up in
   [Work skills by Pokémon](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Work-Skills-by-Pokemon).
 - **Hunger, sleep and mood**: workers eat from [troughs](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Hunger), sleep in
   [beds](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Sleep), and an overworked one gets [unhappy](https://github.com/JohnBPerkins/cobblemon-days-work/wiki/Mood) and goes on strike.

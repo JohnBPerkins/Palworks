@@ -2,9 +2,9 @@
 
 Each worker has a mood, from 0 to 100, separate from its friendship. It starts at 100.
 
-- **What lowers it:** the work it does (a point for every 2 units of work, as hunger counts them),
-  and being Hungry or Tired.
-- **What brings it back:** while it's neither Hungry nor Tired, it cheers up whenever it isn't at
+- **What lowers it:** the work it does (a point for every couple of jobs),
+  and being out of food or [Tired](Sleep).
+- **What brings it back:** while it's fed and not Tired, it cheers up whenever it isn't at
   work: idle, eating or asleep. A fed worker with a bed stays about level through a busy day and night.
 - **Unhappy (below 50):** a sad face over its head, a warning that it's on its way to a strike. It
   works no slower for it.

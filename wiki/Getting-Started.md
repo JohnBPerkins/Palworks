@@ -37,8 +37,8 @@ The quickest way to see Day's Work working is a furnace run by a Fire-type Poké
    don't need fuel.
 2. Send out a **Fire-type** Pokémon you own, such as Charmander, near the furnace: within 32 blocks
    of it, and within 24 blocks of you (a party Pokémon only works near its owner).
-   A Pokémon's work starts on, so it goes to work by itself. (To stop it, shift-right-click it
-   and pick the bottom slot of the interact wheel: a green check turns to a red cross.)
+   It goes to work by itself. (To stop it, shift-right-click it and pick the bottom slot of the
+   interact wheel.)
 3. The Pokémon walks to the furnace, uses Ember on it, and lights it. It keeps relighting the
    furnace until everything in the input slot is smelted.
 
@@ -63,8 +63,7 @@ Without step 4, nobody brings the Grass type seeds from the chest, and nobody pi
 harvest, so it stays on the ground. You can still give it seeds by throwing them next to it.
 
 For a farm that runs while you're away, put the workers in a Cobblemon **pasture**, with a
-[trough](Hunger) of berries to eat from and [beds](Sleep) to sleep in. Pastured Pokémon work
-unless you switch them off.
+[trough](Hunger) of food to eat from and [beds](Sleep) to sleep in.
 
-See [Jobs](Jobs) for every job and [Suitabilities](Suitabilities) to find out what your Pokémon can
+See [Jobs](Jobs) for every job and [Work Skills](Work-Skills) to find out what your Pokémon can
 do.

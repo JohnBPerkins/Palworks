@@ -3,16 +3,16 @@
 **Playing**
 - [Getting Started](Getting-Started)
 - [Workers](Workers)
-- [Suitabilities](Suitabilities)
+- [Work Skills](Work-Skills)
 - [Work skills by Pokémon](Work-Skills-by-Pokemon)
 - [Jobs](Jobs)
 - [Boulders](Boulders)
+- [Advancements](Advancements)
 
 **Looking after workers**
 - [Hunger and Troughs](Hunger)
 - [Sleep and Beds](Sleep)
 - [Mood](Mood)
-- [Advancements](Advancements)
 
 **Reference**
 - [Configuration](Configuration)
