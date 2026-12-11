@@ -61,14 +61,14 @@ hunger it fills, rounded up, if it's food, and 1 otherwise):
 }
 ```
 
-See [Hunger and Troughs](Hunger).
+See [Caring for Workers](Caring-for-Workers#troughs).
 
 Blocks added to the tags below also say which work skill works them in their item's tooltip, while
 Shift is held (see [Workers](Workers#what-the-icons-mean)).
 
 ## `#dayswork:furnaces`
 
-The blocks [Kindling](Jobs#light-furnaces) workers light: by default the furnace, blast furnace and
+The blocks [Kindling](Kindling) workers light: by default the furnace, blast furnace and
 smoker. A modded block needs a furnace block entity to work (one without still says Kindling in its
 tooltip).
 
@@ -89,14 +89,14 @@ Keep `"replace": false` so your entries are added to the defaults instead of rep
 
 ## `#dayswork:brewing_stands`
 
-The blocks [Kindling](Jobs#light-brewing-stands) workers light in place of blaze powder: by default
+The blocks [Kindling](Kindling#brewing-stands) workers light in place of blaze powder: by default
 the brewing stand. A modded block needs a brewing stand block entity to work (one without still
 says Kindling in its tooltip). Add to it as to the furnaces tag, in
 `data/dayswork/tags/block/brewing_stands.json`.
 
 ## Boulders
 
-What the boulders [Unearthing](Jobs#raise-boulders) workers raise are made of comes from one
+What the boulders [Unearthing](Mining-and-Unearthing) workers raise are made of comes from one
 file per kind of boulder: `data/<namespace>/dayswork/boulders/<kind>.json`. For example, the default
 `data/dayswork/dayswork/boulders/volcanic.json`:
 
@@ -143,11 +143,11 @@ The Unearthing level each ore needs is one table for every kind, in
 ```
 
 An ore that isn't listed needs level 1. The same block in several files takes the highest level.
-See [Boulders](Boulders) for the default kinds and levels.
+See [Mining and Unearthing](Mining-and-Unearthing#kinds-of-boulder) for the default kinds and levels.
 
 ## Logs: `#minecraft:logs`
 
-[Lumbering](Jobs#chop-trees) workers treat any block in the vanilla `#minecraft:logs` tag as a log,
+[Lumbering](Lumbering) workers treat any block in the vanilla `#minecraft:logs` tag as a log,
 and mangrove roots too, and any block in `#minecraft:leaves` as leaves (only natural leaves count
 towards a tree). Most mods already add their wood to these tags, so modded trees usually work
 without changes.
@@ -157,7 +157,7 @@ excluded, so workers never chop them.
 
 ## Berries: `#cobblemon:berries`
 
-[Gathering](Jobs#harvest-crops) workers harvest Cobblemon's berry bushes once they're ripe. Only
+[Gathering](Gathering) workers harvest Cobblemon's berry bushes once they're ripe. Only
 Cobblemon's own bushes ripen: another mod's block added to the tag is never harvested (though its
 tooltip still says Gathering and Watering).
 

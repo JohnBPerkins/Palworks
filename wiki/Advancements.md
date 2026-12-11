@@ -29,7 +29,7 @@ Nearly all of them come round again.
 
 | Advancement | How to get it | Frame |
 |---|---|---|
-| Rough Diamonds | Have a worker mine diamond ore from a [boulder](Boulders) | goal |
+| Rough Diamonds | Have a worker mine diamond ore from a [boulder](Mining-and-Unearthing) | goal |
 | Gem Collection | Have your workers mine a gem cluster of every type | challenge |
 
 Diamond ore comes in boulders raised at Unearthing level 4 or more.
@@ -49,11 +49,11 @@ See [work levels](Work-Skills#work-levels) for what a worker's level is.
 
 | Advancement | How to get it | Frame |
 |---|---|---|
-| Chow Time | Have a worker eat from a [trough](Hunger) | task |
-| Sweet Dreams | Have a worker sleep in a [bed](Sleep) | task |
+| Chow Time | Have a worker eat from a [trough](Caring-for-Workers#troughs) | task |
+| Sweet Dreams | Have a worker sleep in a [bed](Caring-for-Workers#beds) | task |
 | Power Nap | Have a worker nap in a bed in the day | task |
 | Rude Awakening | Wake a sleeping worker by hitting it (hidden until you do) | task |
-| Walkout | Work a worker so hard it goes [on strike](Mood) | task |
+| Walkout | Work a worker so hard it goes [on strike](Caring-for-Workers#mood) | task |
 | Back on the Clock | Have a worker on strike cheer up and go back to work | task |
 
 Rude Awakening goes to whoever hit the worker, not its owner.

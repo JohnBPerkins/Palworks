@@ -42,7 +42,7 @@ The quickest way to see Day's Work working is a furnace run by a Fire-type Poké
 3. The Pokémon walks to the furnace, uses Ember on it, and lights it. It keeps relighting the
    furnace until everything in the input slot is smelted.
 
-Blast furnaces and smokers work the same way.
+Blast furnaces, smokers and brewing stands work the same way: see [Kindling](Kindling).
 
 ## A small automatic farm
 
@@ -63,7 +63,7 @@ Without step 4, nobody brings the Grass type seeds from the chest, and nobody pi
 harvest, so it stays on the ground. You can still give it seeds by throwing them next to it.
 
 For a farm that runs while you're away, put the workers in a Cobblemon **pasture**, with a
-[trough](Hunger) of food to eat from and [beds](Sleep) to sleep in.
+[trough](Caring-for-Workers#troughs) of food to eat from and [beds](Caring-for-Workers#beds) to
+sleep in.
 
-See [Jobs](Jobs) for every job and [Work Skills](Work-Skills) to find out what your Pokémon can
-do.
+See [Work Skills](Work-Skills) for everything your Pokémon can do.
