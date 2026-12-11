@@ -1,5 +1,6 @@
 package dev.dayswork.gametest;
 
+import dev.dayswork.crystal.MiningTool;
 import dev.dayswork.job.JobChecks;
 import dev.dayswork.job.JobType;
 import dev.dayswork.suitability.Suitability;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -87,6 +89,47 @@ public class OreGameTests {
                 }
             }
         });
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_2", timeoutTicks = 1200)
+    public void aMinerFollowsAVeinDownTheHoleItLeaves(GameTestHelper helper) {
+        Workers.isolate(helper);
+        // Ground four blocks deep, with a vein of iron two blocks down from its top, the top one
+        // open to the sky: once that's mined, the one under it is at the bottom of a hole
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                for (int y = 0; y < 4; y++) {
+                    helper.setBlock(x, y, z, Blocks.STONE);
+                }
+            }
+        }
+        BlockPos top = new BlockPos(5, 3, 5);
+        helper.setBlock(top, Blocks.IRON_ORE);
+        helper.setBlock(top.below(), Blocks.IRON_ORE);
+        Workers.sendOut(helper, "dugtrio level=30", new BlockPos(1, 4, 1));
+
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, top);
+            helper.assertBlockPresent(Blocks.AIR, top.below());
+            helper.assertBlockPresent(Blocks.STONE, top.below(2));
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                helper.assertBlockPresent(Blocks.STONE, top.relative(side));
+                helper.assertBlockPresent(Blocks.STONE, top.below().relative(side));
+            }
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY)
+    public void nothingUnbreakableIsMined(GameTestHelper helper) {
+        BlockPos abs = helper.absolutePos(ORE);
+        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        helper.setBlock(ORE, Blocks.BEDROCK);
+        helper.assertFalse(MiningTool.breakWith(helper.getLevel(), abs, null, pickaxe), "broke bedrock");
+        helper.assertBlockPresent(Blocks.BEDROCK, ORE);
+        helper.setBlock(ORE, Blocks.IRON_ORE);
+        helper.assertTrue(MiningTool.breakWith(helper.getLevel(), abs, null, pickaxe), "iron ore");
+        helper.assertBlockPresent(Blocks.AIR, ORE);
+        helper.succeed();
     }
 
     @GameTest(template = Templates.EMPTY, batch = "ore_miner_1", timeoutTicks = 900)
