@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -204,9 +205,9 @@ public final class WorkPositions {
     /**
      * Whether a miner's body, {@code body}, is against the ore at {@code ore}, to strike it with a
      * contact move (Pound): touching the ore block, from inside the open space beside one of its
-     * faces (air, or glow lichen, a snow layer...: see {@link WildOre#isOpen}). Nothing is between
-     * them there, so the strike goes through nothing; touching it only round a corner between two
-     * blocks, or from inside one, it would. What its eyes see doesn't come into it: a tall miner
+     * faces (air, or glow lichen, a snow layer...: see {@link WildOre#isOpen}), and getting into that
+     * space from where it is ({@link #reachesInto}): not through a trapdoor or a fence across the
+     * way, nor round a corner. What its eyes see doesn't come into it: a tall miner
      * strikes ore at its feet. Touching allows {@code reach} across (its stance's gap: a worker
      * just off its tile's middle), and half a block below its feet (ore in the floor beside the
      * slab it stands on), but nothing over its head.
@@ -224,12 +225,153 @@ public final class WorkPositions {
         }
         for (Direction side : Direction.values()) {
             BlockPos beside = ore.relative(side);
-            if (near.intersects(new AABB(beside)) && WildOre.isOpen(level, beside)) {
+            AABB open = new AABB(beside);
+            if (near.intersects(open) && WildOre.isOpen(level, beside) && reachesInto(level, body, beside)) {
                 return true;
             }
         }
         return false;
     }
+
+    /**
+     * Whether a body gets into the open space at {@code open} beside ore to strike it: it's in it
+     * already; or beside it, straight across along the one way they're apart, with nothing between
+     * that fills the way ({@link #straightInto}); or diagonally off it, through an open block beside
+     * it on the body's side that it gets into straight. A fence post or a slab fills only part of
+     * the way, and it reaches past; an open trapdoor, a pane, or a fence or a wall running across
+     * fills it all, as two solid blocks do meeting at a corner it would reach round.
+     */
+    private static boolean reachesInto(Level level, AABB body, BlockPos open) {
+        List<Direction> towardBody = towardBody(body, new AABB(open));
+        if (towardBody.size() <= STRAIGHT) {
+            return straightInto(level, body, new AABB(open));
+        }
+        if (towardBody.size() == DIAGONAL) {
+            for (Direction side : towardBody) {
+                BlockPos between = open.relative(side);
+                if (WildOre.isOpen(level, between)
+                        && towardBody(body, new AABB(between)).size() <= STRAIGHT
+                        && straightInto(level, body, new AABB(between))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The ways {@code body} is apart from {@code space} (or only touching it), each as the direction
+     * from {@code space} toward it; none if they overlap.
+     */
+    private static List<Direction> towardBody(AABB body, AABB space) {
+        List<Direction> ways = new ArrayList<>();
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            double overlap = Math.min(body.max(axis), space.max(axis)) - Math.max(body.min(axis), space.min(axis));
+            if (overlap <= TOUCHING) {
+                boolean bodyBelow = body.max(axis) <= space.min(axis) + TOUCHING;
+                ways.add(Direction.fromAxisAndDirection(
+                        axis, bodyBelow ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE));
+            }
+        }
+        return ways;
+    }
+
+    /**
+     * Whether a body apart from {@code space} one way at most gets into it straight across: nothing
+     * between them fills the way across ({@link #fillsAcross}), seen from the body.
+     */
+    private static boolean straightInto(Level level, AABB body, AABB space) {
+        Direction.Axis[] axes = Direction.Axis.values();
+        int apart = -1;
+        double[] from = new double[axes.length];
+        double[] to = new double[axes.length];
+        for (int i = 0; i < axes.length; i++) {
+            Direction.Axis axis = axes[i];
+            double overlapFrom = Math.max(body.min(axis), space.min(axis));
+            double overlapTo = Math.min(body.max(axis), space.max(axis));
+            if (overlapTo - overlapFrom > TOUCHING) {
+                from[i] = overlapFrom;
+                to[i] = overlapTo;
+            } else {
+                apart = i;
+                from[i] = overlapTo; // apart, these are the gap's two sides
+                to[i] = overlapFrom;
+            }
+        }
+        if (apart < 0 || to[apart] - from[apart] <= TOUCHING) {
+            return true;
+        }
+        AABB way = new AABB(from[0], from[1], from[2], to[0], to[1], to[2]);
+        List<AABB> solid = new ArrayList<>();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = (int) Math.floor(way.minX); x < way.maxX; x++) {
+            for (int y = (int) Math.floor(way.minY); y < way.maxY; y++) {
+                for (int z = (int) Math.floor(way.minZ); z < way.maxZ; z++) {
+                    at.set(x, y, z);
+                    for (AABB box :
+                            level.getBlockState(at).getCollisionShape(level, at).toAabbs()) {
+                        AABB placed = box.move(x, y, z);
+                        if (placed.intersects(way)) {
+                            solid.add(placed.intersect(way));
+                        }
+                    }
+                }
+            }
+        }
+        return !fillsAcross(solid, way, axes[apart]);
+    }
+
+    /**
+     * Whether these boxes, seen along {@code along}, cover all of {@code way}'s face across it: nothing
+     * gets through {@code way} that way past them.
+     */
+    private static boolean fillsAcross(List<AABB> boxes, AABB way, Direction.Axis along) {
+        if (boxes.isEmpty()) {
+            return false;
+        }
+        Direction.Axis u = along == Direction.Axis.X ? Direction.Axis.Y : Direction.Axis.X;
+        Direction.Axis v = along == Direction.Axis.Z ? Direction.Axis.Y : Direction.Axis.Z;
+        double[] us = edges(boxes, way, u);
+        double[] vs = edges(boxes, way, v);
+        // Each cell between the edges is wholly in a box or wholly out of all of them: try its middle
+        for (int i = 0; i + 1 < us.length; i++) {
+            double mu = (us[i] + us[i + 1]) / 2.0;
+            for (int j = 0; j + 1 < vs.length; j++) {
+                double mv = (vs[j] + vs[j + 1]) / 2.0;
+                boolean covered = false;
+                for (AABB box : boxes) {
+                    if (box.min(u) <= mu && mu <= box.max(u) && box.min(v) <= mv && mv <= box.max(v)) {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (!covered) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** The boxes' edges along {@code axis}, and {@code way}'s, in order: the lines {@link #fillsAcross} cuts by. */
+    private static double[] edges(List<AABB> boxes, AABB way, Direction.Axis axis) {
+        return Stream.concat(
+                        Stream.of(way.min(axis), way.max(axis)),
+                        boxes.stream().flatMap(box -> Stream.of(box.min(axis), box.max(axis))))
+                .mapToDouble(Double::doubleValue)
+                .sorted()
+                .distinct()
+                .toArray();
+    }
+
+    /** Apart from a space one way at most: straight across from it (see {@link #reachesInto}). */
+    private static final int STRAIGHT = 1;
+
+    /** Apart from a space two ways: diagonally off it (see {@link #reachesInto}). */
+    private static final int DIAGONAL = 2;
+
+    /** How little apart counts as touching, in blocks (a body flush against a block face). */
+    private static final double TOUCHING = 1.0e-3;
 
     /** How far below its feet a miner's body reaches ore: half a block (see {@link #againstOre}). */
     private static final double ORE_FEET_REACH = 0.5;

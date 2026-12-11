@@ -366,7 +366,15 @@ public class WorkerAI {
         boolean nextToStand = distanceSq <= SETTLED_DISTSQ
                 || (Math.abs(entity.getY() - standPos.getY()) <= 1.0
                         && Math.hypot(offX, offZ) <= entity.getBbWidth() / 2.0 + WALK_END_SLACK);
-        if (walkEnded && nextToStand && !onStand && !inStance && state.getStepInTicks() < STEP_IN_TICKS) {
+        // Ore is struck with the body (Pound), so only from against it (WorkPositions.againstOre):
+        // never struck from where it is otherwise. Its tile alone isn't enough: a little off its
+        // middle, a body that was to be just against the ore isn't, so it steps in there too.
+        boolean mustBeInStance = jobType == JobType.MINE_ORE;
+        if (walkEnded
+                && nextToStand
+                && (!onStand || mustBeInStance)
+                && !inStance
+                && state.getStepInTicks() < STEP_IN_TICKS) {
             if (holdForAnimation(entity)) {
                 return true;
             }
@@ -376,17 +384,15 @@ public class WorkerAI {
             entity.getMoveControl().setWantedPosition(spot.x, standPos.getY(), spot.z, walkSpeed());
             return true;
         }
-        // Ore is struck with the body (Pound), so only from against it (WorkPositions.againstOre):
-        // never struck from where it is otherwise. On the ground on its tile, or stepped in as far as
-        // it goes, and still not against it, it gives it up as out of reach. (Not in the air: one
-        // dropping into a hole onto the ore passes over its tile before it lands against it.)
-        boolean mustBeInStance = jobType == JobType.MINE_ORE;
+        // Stepped in as far as it goes, on the ground, and still not against the ore, it gives it up
+        // as out of reach. (Not in the air: one dropping into a hole onto the ore passes over its
+        // tile before it lands against it.)
         if (mustBeInStance
                 && entity.onGround()
                 && walkEnded
                 && nextToStand
                 && !inStance
-                && (onStand || state.getStepInTicks() >= STEP_IN_TICKS)) {
+                && state.getStepInTicks() >= STEP_IN_TICKS) {
             DaysWork.LOGGER.debug(
                     "{} can't get against the ore at {} - abandoning",
                     pokemon.getSpecies().getName(),
