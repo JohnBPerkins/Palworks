@@ -43,5 +43,6 @@ public final class Templates {
             CrystalGameTests.class,
             TallPlantGameTests.class,
             BoulderGameTests.class,
+            OreGameTests.class,
             BrewingGameTests.class);
 }

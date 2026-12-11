@@ -1,0 +1,110 @@
+package dev.dayswork.gametest;
+
+import dev.dayswork.job.JobChecks;
+import dev.dayswork.job.JobType;
+import dev.dayswork.suitability.Suitability;
+import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Mining ore in the world (see WildOre): only ore open to the air, only the ore block, as with the
+ * pickaxe the miner's level stands for; Nether ores Nether work too.
+ */
+public class OreGameTests {
+    private static final BlockPos START = new BlockPos(1, 1, 1);
+    private static final BlockPos ORE = new BlockPos(5, 1, 5);
+
+    private static boolean isWork(GameTestHelper helper, BlockPos rel) {
+        return JobChecks.isJobStillThere(helper.getLevel(), JobType.MINE_ORE, helper.absolutePos(rel));
+    }
+
+    /** Stone on every side of {@code rel} but {@code open} (none if null), the floor under it included. */
+    private static void encase(GameTestHelper helper, BlockPos rel, @Nullable Direction open) {
+        for (Direction side : Direction.values()) {
+            if (side != open) {
+                helper.setBlock(rel.relative(side), Blocks.STONE);
+            }
+        }
+    }
+
+    @GameTest(template = Templates.EMPTY)
+    public void buriedOreIsntWorkUntilASideIsOpen(GameTestHelper helper) {
+        Scenes.floor(helper, Blocks.STONE);
+        helper.setBlock(ORE, Blocks.IRON_ORE);
+        encase(helper, ORE, null);
+        helper.assertFalse(isWork(helper, ORE), "buried ore");
+        helper.setBlock(ORE.north(), Blocks.AIR);
+        helper.assertTrue(isWork(helper, ORE), "ore with a side open");
+        helper.setBlock(ORE.north(), Blocks.STONE);
+        helper.setBlock(ORE.above(), Blocks.CAVE_AIR);
+        helper.assertTrue(isWork(helper, ORE), "ore open to a cave");
+        helper.setBlock(ORE.above(), Blocks.STONE);
+        helper.setBlock(ORE, Blocks.STONE);
+        helper.assertFalse(isWork(helper, ORE), "stone, open or not");
+        helper.succeed();
+    }
+
+    @GameTest(template = Templates.EMPTY)
+    public void aNetherOreIsNetherWorkToo(GameTestHelper helper) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        helper.assertValueEqual(
+                JobChecks.skillsFor(JobType.MINE_ORE, Blocks.NETHER_QUARTZ_ORE.defaultBlockState(), air),
+                EnumSet.of(Suitability.MINING, Suitability.NETHER),
+                "nether quartz");
+        helper.assertValueEqual(
+                JobChecks.skillsFor(JobType.MINE_ORE, Blocks.ANCIENT_DEBRIS.defaultBlockState(), air),
+                EnumSet.of(Suitability.MINING, Suitability.NETHER),
+                "ancient debris");
+        helper.assertValueEqual(
+                JobChecks.skillsFor(JobType.MINE_ORE, Blocks.DEEPSLATE_IRON_ORE.defaultBlockState(), air),
+                EnumSet.of(Suitability.MINING),
+                "deepslate iron");
+        helper.succeed();
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_2", timeoutTicks = 900)
+    public void aMinerMinesOreOpenToTheAirAndLeavesTheStone(GameTestHelper helper) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        // Iron in a wall of stone, open on the side facing the worker
+        helper.setBlock(ORE, Blocks.IRON_ORE);
+        encase(helper, ORE, Direction.WEST);
+        Workers.sendOut(helper, "dugtrio level=30", START); // Mining 2 (a diamond pickaxe), and no Unearthing
+
+        helper.succeedWhen(() -> {
+            helper.assertBlockPresent(Blocks.AIR, ORE);
+            helper.assertValueEqual(Scenes.itemsOnGround(helper, Items.RAW_IRON), 1, "raw iron");
+            for (Direction side : Direction.values()) {
+                if (side != Direction.WEST) {
+                    helper.assertBlockPresent(Blocks.STONE, ORE.relative(side));
+                }
+            }
+        });
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = "ore_miner_1", timeoutTicks = 900)
+    public void aLevelOneMinerTakesCoalAndLeavesIron(GameTestHelper helper) {
+        Workers.isolate(helper);
+        Scenes.floor(helper, Blocks.STONE);
+        BlockPos coal = ORE;
+        BlockPos iron = ORE.west(3);
+        helper.setBlock(coal, Blocks.COAL_ORE);
+        helper.setBlock(iron, Blocks.IRON_ORE);
+        Workers.sendOut(helper, "diglett level=20", START); // Mining 1 (a wooden pickaxe), and no Unearthing
+
+        helper.runAfterDelay(700, () -> {
+            helper.assertBlockPresent(Blocks.AIR, coal);
+            helper.assertValueEqual(Scenes.itemsOnGround(helper, Items.COAL), 1, "coal, as with a wooden pickaxe");
+            helper.assertBlockPresent(Blocks.IRON_ORE, iron);
+            helper.assertBlockPresent(Blocks.STONE, coal.below());
+            helper.succeed();
+        });
+    }
+}

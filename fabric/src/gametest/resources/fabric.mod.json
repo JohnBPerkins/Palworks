@@ -33,6 +33,7 @@
       "dev.dayswork.gametest.PaceGameTests",
       "dev.dayswork.gametest.CrystalGameTests",
       "dev.dayswork.gametest.BoulderGameTests",
+      "dev.dayswork.gametest.OreGameTests",
       "dev.dayswork.gametest.BrewingGameTests"
     ]
   },
