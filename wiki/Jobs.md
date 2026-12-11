@@ -290,7 +290,9 @@ A miner strikes ore with its body (Pound), so it takes only ore it can touch fro
 beside it: from the floor at its feet up to the top of its head. A tall Pokémon takes ore higher up a
 wall, and a small one leaves it for a taller one. A wide Pokémon needs only as much room as its own
 body, standing across two blocks where that's what it takes, and leaves ore in a tunnel or hole it
-doesn't fit. A miner never strikes ore from anywhere it can't touch it.
+doesn't fit. A miner never strikes ore from anywhere it can't touch it, nor through anything that
+fills the way: it reaches round a fence post or over a slab, but not through an open trapdoor, a
+pane, or a fence or wall running across.
 
 Where there's nowhere beside the ore to stand, at the bottom of a hole a block wide, a miner that
 fits stands on top of it and digs it out from under its feet, as you would. A miner already standing
