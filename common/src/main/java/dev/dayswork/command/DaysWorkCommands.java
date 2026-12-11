@@ -31,20 +31,10 @@ public final class DaysWorkCommands {
 
     /** The command tree, with or without the developer tools ({@code devTools}). */
     public static LiteralArgumentBuilder<CommandSourceStack> build(boolean devTools) {
-        // Switch the nearest owned Pokémon's work on or off (the interact wheel does it too). A
-        // child is built as it's added, so the worker node is finished before it is.
-        LiteralArgumentBuilder<CommandSourceStack> worker = Commands.literal("worker")
-                .then(Commands.literal("enable").executes(ctx -> run(ctx, DebugCommand::enableNearestWorker)))
-                .then(Commands.literal("disable").executes(ctx -> run(ctx, DebugCommand::disableNearestWorker)));
-        if (devTools) {
-            worker.then(Commands.literal("clear").executes(ctx -> run(ctx, DebugCommand::clearAllReservations)))
-                    .then(Commands.literal("inventory").executes(ctx -> run(ctx, DebugCommand::showWorkerInventory)))
-                    .then(Commands.literal("openinv").executes(ctx -> run(ctx, DebugCommand::openWorkerInventoryGUI)))
-                    .then(Commands.literal("clearinv").executes(ctx -> run(ctx, DebugCommand::clearWorkerInventory)));
-        }
+        // A Pokémon's work is switched on and off from its interact wheel, by its owner: there's no
+        // command for it
         LiteralArgumentBuilder<CommandSourceStack> dayswork = Commands.literal("dayswork")
                 .requires(source -> source.hasPermission(2))
-                .then(worker)
 
                 // Change species' work suitabilities over the datapacks', saved with the world.
                 // Also from the server console
@@ -58,6 +48,15 @@ public final class DaysWorkCommands {
 
         // Developer tools: development runs only
         return dayswork
+                // The nearest worker's inventory, and every worker's job reservations
+                .then(Commands.literal("worker")
+                        .then(Commands.literal("clear").executes(ctx -> run(ctx, DebugCommand::clearAllReservations)))
+                        .then(Commands.literal("inventory")
+                                .executes(ctx -> run(ctx, DebugCommand::showWorkerInventory)))
+                        .then(Commands.literal("openinv")
+                                .executes(ctx -> run(ctx, DebugCommand::openWorkerInventoryGUI)))
+                        .then(Commands.literal("clearinv")
+                                .executes(ctx -> run(ctx, DebugCommand::clearWorkerInventory))))
                 // Toggle worker debugging for this player: activity in chat, and the in-world overlay
                 // (job icons above workers' heads, their paths and job blocks)
                 .then(Commands.literal("debug").executes(ctx -> run(ctx, DebugCommand::toggleDebug)))

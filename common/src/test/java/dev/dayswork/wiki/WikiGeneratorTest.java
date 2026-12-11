@@ -115,18 +115,34 @@ class WikiGeneratorTest {
     }
 
     @Test
-    void eachSkillGetsAPageListingWhoCanDoItAndHowWell() {
-        Map<String, String> pages =
-                generator(CobblemonSpecies.entries(typhlosionLine())).generatedPages();
-        assertEquals(Suitability.values().length + 1, pages.size(), "a page per skill and one of everyone");
-        String kindling = pages.get("Kindling-Workers");
+    void eachSkillsPageListsWhoCanDoItAndHowWell() {
+        WikiGenerator generator = generator(CobblemonSpecies.entries(typhlosionLine()));
+        String kindling = generator.fill("# Kindling\n\n<!-- generated:who-can kindling -->\n", "Kindling.md");
+        assertTrue(kindling.startsWith("# Kindling\n\n## Who can do Kindling\n\nFire types."), kindling);
         assertTrue(kindling.contains("| 155 | Cyndaquil | Fire | 300 | 1 | Fire type |"), kindling);
         assertTrue(kindling.contains("| 157 | Typhlosion | Fire | 534 | 3 | Fire type |"), kindling);
-        String nether = pages.get("Nether-Workers");
+        String nether = generator.fill("<!-- generated:who-can nether -->", "Nether-Work.md");
         // Ghost only came with the Hisuian form, after a Cyndaquil that wasn't Ghost: one level less
         assertTrue(nether.contains("| 157 | Typhlosion (Hisui) | Fire/Ghost | 534 | 2 | Ghost type |"), nether);
-        assertTrue(kindling.startsWith("<!-- Generated"), "marked as generated");
-        assertTrue(pages.get("Cooling-Workers").contains("No Pokémon can do it."));
+        assertEquals(
+                Set.of(WikiGenerator.BY_POKEMON_PAGE),
+                generator.generatedPages().keySet());
+    }
+
+    @Test
+    void skillsWithNoWorkYetAreLeftOutAsInGame() {
+        WikiGenerator generator = generator(CobblemonSpecies.entries(files(Map.of(
+                "glaceon",
+                "{\"implemented\": true, \"nationalPokedexNumber\": 471, \"name\": \"Glaceon\","
+                        + " \"primaryType\": \"ice\", " + STATS_534 + "}"))));
+        assertFalse(WikiGenerator.SHOWN.contains(Suitability.COOLING));
+        String everyone = generator.generatedPages().get(WikiGenerator.BY_POKEMON_PAGE);
+        assertTrue(everyone.contains("| 471 | Glaceon | Ice | 534 | none |"), "Ice gives only Cooling: " + everyone);
+        assertFalse(generator.fill("<!-- generated:skill-table -->", "Test.md").contains("Cooling"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> generator.fill("<!-- generated:who-can cooling -->", "Test.md"),
+                "a skill the game doesn't show has no page");
     }
 
     @Test
@@ -145,28 +161,25 @@ class WikiGeneratorTest {
     @Test
     void speciesEntriesSayWhyAndOnesNotInCobblemonYetAreNamed() {
         String lumbering =
-                generator(CobblemonSpecies.entries(Map.of())).generatedPages().get("Lumbering-Workers");
+                generator(CobblemonSpecies.entries(Map.of())).fill("<!-- generated:who-can lumbering -->", "Test.md");
         assertTrue(lumbering.contains("Kartana"), "Kartana has an entry but isn't in this Cobblemon: " + lumbering);
-        assertTrue(lumbering.contains("**From types:** Fighting."), lumbering);
+        assertTrue(lumbering.contains("Fighting types, and the species and forms marked"), lumbering);
     }
 
     @Test
     void markersAreFilledFromTheShippedFiles() {
         WikiGenerator generator = generator(List.of());
-        String page = generator.fill("Before\n\n<!-- generated:type-table -->\n\nAfter\n", "Test.md");
-        assertTrue(page.contains("| Fire | [Kindling](Kindling-Workers) |"), page);
-        assertTrue(page.contains("| Grass | [Planting](Planting-Workers), [Gathering](Gathering-Workers) |"), page);
-        assertTrue(page.contains("| Steel | none |"), page);
-        assertTrue(page.startsWith("Before\n\n| Type |") && page.endsWith("|\n\nAfter\n"), page);
-        assertTrue(generator
-                .fill("<!-- generated:skill-table -->", "Test.md")
-                .contains("| Lumbering | Fighting | 50 | [Every Pokémon](Lumbering-Workers) |"));
+        String page = generator.fill("Before\n\n<!-- generated:skill-table -->\n\nAfter\n", "Test.md");
+        assertTrue(page.contains("| [Lumbering](Lumbering) | Chops trees and replants saplings | Fighting |"), page);
+        assertTrue(page.contains("| [Mining](Mining-and-Unearthing) | "), page);
+        assertTrue(page.startsWith("Before\n\n| Work skill |") && page.endsWith("|\n\nAfter\n"), page);
     }
 
     @Test
     void anUnknownMarkerIsAnError() {
         WikiGenerator generator = generator(List.of());
         assertThrows(IllegalArgumentException.class, () -> generator.fill("<!-- generated:typo -->", "Test.md"));
+        assertThrows(IllegalArgumentException.class, () -> generator.fill("<!-- generated:who-can -->", "Test.md"));
     }
 
     @Test
@@ -181,8 +194,11 @@ class WikiGeneratorTest {
     }
 
     @Test
-    void skillPagesAreNamedFromTheirIds() {
-        assertEquals("Lumbering-Workers", WikiGenerator.skillPage(Suitability.LUMBERING));
-        assertEquals("Generating-Electricity-Workers", WikiGenerator.skillPage(Suitability.GENERATING_ELECTRICITY));
+    void skillPagesAreNamedForTheSkillAndMiningSharesUnearthings() {
+        WikiGenerator generator = generator(List.of());
+        assertEquals("Lumbering", generator.skillPage(Suitability.LUMBERING));
+        assertEquals("Nether-Work", generator.skillPage(Suitability.NETHER));
+        assertEquals("Mining-and-Unearthing", generator.skillPage(Suitability.MINING));
+        assertEquals("Mining-and-Unearthing", generator.skillPage(Suitability.UNEARTHING));
     }
 }

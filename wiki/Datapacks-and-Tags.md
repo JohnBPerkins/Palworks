@@ -5,7 +5,7 @@ servers can change them without code. `/reload` applies changes.
 
 ## Work skills
 
-Which work a Pokémon can do (its [work skills](Suitabilities), which the files call suitabilities)
+Which work a Pokémon can do (its [work skills](Work-Skills), which the files call suitabilities)
 comes from datapack files, one per work skill:
 `data/<namespace>/dayswork/suitability/<skill>.json`. For example, part of the default
 `data/dayswork/dayswork/suitability/lumbering.json`:
@@ -19,7 +19,7 @@ comes from datapack files, one per work skill:
 
 - **`types`**: every Pokémon of that type has the skill. Types are named as in Cobblemon (`fire`,
   `fighting`, …). The number (1 to 5) is added to the Pokémon's
-  [work level](Suitabilities#work-levels): `1` is the usual, `2` gives one more.
+  [work level](Work-Skills#work-levels): `1` is the usual, `2` gives one more.
 - **`species`**: extra species that have it. The number (1 to 5) works as a type's does: `1` is
   the level its stats give, `2` one more. It's used instead of what the species' types give for that
   skill. A species without a namespace is Cobblemon's (`scizor` = `cobblemon:scizor`). `0` takes the
@@ -35,11 +35,10 @@ the same type or species a level, the higher one wins, and a species' `0` wins o
 `"replace": true` to a file to use only it for that skill, ignoring the other namespaces' files. To
 change a default, put a file at the same path as ours in your datapack.
 
-The work skills are `kindling`, `watering`, `planting`, `generating_electricity`, `handiwork`,
-`gathering`, `lumbering`, `mining`, `unearthing`, `medicine_production`, `healing`, `cooling`, `transporting`, `nether` and
-`farming`. The defaults are in
+The work skills are `kindling`, `watering`, `planting`, `gathering`, `nether` (Nether Work),
+`lumbering`, `transporting`, `mining` and `unearthing`. The defaults are in
 [`common/src/main/resources/data/dayswork/dayswork/suitability`](https://github.com/JohnBPerkins/cobblemon-days-work/tree/main/common/src/main/resources/data/dayswork/dayswork/suitability),
-and the [work skill pages](Suitabilities#every-work-skill) list who they give each skill to.
+and the [work skill pages](Work-Skills#every-work-skill) list who they give each skill to.
 
 To change a species on one server or world instead, use `/dayswork suitability` (see
 [Commands](Commands#work-skills)).
@@ -62,14 +61,14 @@ hunger it fills, rounded up, if it's food, and 1 otherwise):
 }
 ```
 
-See [Hunger and Troughs](Hunger).
+See [Caring for Workers](Caring-for-Workers#troughs).
 
 Blocks added to the tags below also say which work skill works them in their item's tooltip, while
 Shift is held (see [Workers](Workers#what-the-icons-mean)).
 
 ## `#dayswork:furnaces`
 
-The blocks [Kindling](Jobs#light-furnaces) workers light: by default the furnace, blast furnace and
+The blocks [Kindling](Kindling) workers light: by default the furnace, blast furnace and
 smoker. A modded block needs a furnace block entity to work (one without still says Kindling in its
 tooltip).
 
@@ -90,34 +89,34 @@ Keep `"replace": false` so your entries are added to the defaults instead of rep
 
 ## `#dayswork:brewing_stands`
 
-The blocks [Kindling](Jobs#light-brewing-stands) workers light in place of blaze powder: by default
+The blocks [Kindling](Kindling#brewing-stands) workers light in place of blaze powder: by default
 the brewing stand. A modded block needs a brewing stand block entity to work (one without still
 says Kindling in its tooltip). Add to it as to the furnaces tag, in
 `data/dayswork/tags/block/brewing_stands.json`.
 
 ## `#dayswork:ores`
 
-The ores [Mining](Jobs#mine-ore) workers mine where they're in view (a side open): by default vanilla's,
+The ores [Mining](Mining-and-Unearthing#mining-ore) workers mine where they're in view (a side open): by default vanilla's,
 and everything in the common `#c:ores` tag, so most modded ores are already in. Add to it as to the
 furnaces tag, in `data/dayswork/tags/block/ores.json`. To keep miners off an ore, take it out with a
 datapack that replaces the tag.
 
 ## `#dayswork:nether_ores`
 
-The ores of `#dayswork:ores` that take [Nether Work](Jobs#nether-wart) as well as Mining: by default
+The ores of `#dayswork:ores` that take [Nether Work](Nether-Work) as well as Mining: by default
 nether gold ore, nether quartz ore, ancient debris and everything in `#c:ores_in_ground/netherrack`.
 In `data/dayswork/tags/block/nether_ores.json`.
 
 ## Boulders
 
-What the boulders [Unearthing](Jobs#raise-boulders) workers raise are made of comes from one
+What the boulders [Unearthing](Mining-and-Unearthing) workers raise are made of comes from one
 file per kind of boulder: `data/<namespace>/dayswork/boulders/<kind>.json`. For example, the default
 `data/dayswork/dayswork/boulders/volcanic.json`:
 
 ```json
 {
   "types": ["fire"],
-  "species": ["cobblemon:rolycoly", "cobblemon:groudon"],
+  "species": ["cobblemon:groudon"],
   "pattern": "graded",
   "stone": { "minecraft:basalt": 3, "minecraft:blackstone": 3, "minecraft:netherrack": 2 },
   "ores": { "minecraft:coal_ore": 4, "minecraft:nether_quartz_ore": 3, "minecraft:nether_gold_ore": 3, "minecraft:ancient_debris": 1 }
@@ -160,11 +159,11 @@ The Unearthing level each ore needs is one table for every kind, in
 ```
 
 An ore that isn't listed needs level 1. The same block in several files takes the highest level.
-See [Boulders](Boulders) for the default kinds and levels.
+See [Mining and Unearthing](Mining-and-Unearthing#kinds-of-boulder) for the default kinds and levels.
 
 ## Logs: `#minecraft:logs`
 
-[Lumbering](Jobs#chop-trees) workers treat any block in the vanilla `#minecraft:logs` tag as a log,
+[Lumbering](Lumbering) workers treat any block in the vanilla `#minecraft:logs` tag as a log,
 and mangrove roots too, and any block in `#minecraft:leaves` as leaves (only natural leaves count
 towards a tree). Most mods already add their wood to these tags, so modded trees usually work
 without changes.
@@ -174,10 +173,24 @@ excluded, so workers never chop them.
 
 ## Berries: `#cobblemon:berries`
 
-[Gathering](Jobs#harvest-crops) workers harvest Cobblemon's berry bushes once they're ripe. Only
+[Gathering](Gathering) workers harvest Cobblemon's berry bushes once they're ripe. Only
 Cobblemon's own bushes ripen: another mod's block added to the tag is never harvested (though its
 tooltip still says Gathering and Watering).
 
 ## Work animations
 
 A datapack can give a species its own work animations. See [Work Animations](Work-Animations).
+
+## Advancements
+
+Day's Work's advancements are ordinary datapack files, in
+`data/dayswork/advancement/workers/`, so a datapack can change them or add more. Day's Work adds three triggers for them:
+
+- `dayswork:worker_job`: one of your workers did some work. Optional conditions: `jobs` (job type
+  ids such as `chop_tree`), `skill` (a work skill id such as `nether`), `min_level` (the worker's
+  level in that skill, or with no `skill` in every skill the job took), `blocks` (the block it
+  worked: an id, a list or a `#tag`), `min_amount` (a felled tree's logs) and `labels` (Cobblemon
+  species labels such as `legendary`, any of them).
+- `dayswork:worker_event`: `event` is one of `ate`, `slept_in_bed`, `napped_in_bed`,
+  `went_on_strike`, `back_to_work` and `woke_a_worker`.
+- `dayswork:workers`: at least `min` of your Pokémon are working at once.

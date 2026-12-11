@@ -211,8 +211,8 @@ in-game check: use the dev runs above, or a normal Minecraft instance with the b
     (NeoForge) to the run's JVM arguments.
   - `info` and above for what a server admin should always see.
 - **Seeing what workers do in game** (op commands, only in development runs: `runClient`,
-  `runServer` and the in-game tests; a released jar has just `/dayswork worker enable|disable`,
-  `suitability` and `config`, see `DaysWorkCommands`):
+  `runServer` and the in-game tests; a released jar has just `/dayswork suitability` and
+  `config`, see `DaysWorkCommands`):
   - `/dayswork debug` toggles worker debugging for you. It posts job activity (assignments,
     completions) in chat, and shows every worker within 48 blocks in the world: its job icon and a
     label like `chop_tree · walking` above its head (through walls), the path it's walking, and a
@@ -253,14 +253,16 @@ Player documentation lives on the [GitHub wiki](https://github.com/JohnBPerkins/
 built from this repo; the README only gives an overview and links there. When a change alters what
 players see or can set up, update the page for it in the same PR.
 
-- **`wiki/`** holds every hand-written page, one Markdown file per page (`Jobs.md` is the `Jobs`
-  page; `_Sidebar.md` and `_Footer.md` are the sidebar and footer). Link pages by name:
-  `[Jobs](Jobs#chop-trees)`.
-- **Generated pages:** a page per work skill (`Lumbering-Workers`...) and `Work-Skills-by-Pokemon`
-  list every Pokémon in Cobblemon (`wiki_cobblemon_version` in `gradle.properties`) with its levels,
-  worked out from the suitability files as in game. Don't write them by hand: change the files.
-- **Generated tables** in hand-written pages: `<!-- generated:type-table -->` (types and the work
-  skills they give) and `<!-- generated:skill-table -->` (each work skill, its types and its page).
+- **`wiki/`** holds every hand-written page, one Markdown file per page (`Lumbering.md` is the
+  `Lumbering` page; `_Sidebar.md` and `_Footer.md` are the sidebar and footer). Link pages by name:
+  `[Lumbering](Lumbering#levels)`.
+- **One page per work skill** (Mining and Unearthing share one) holds everything about it: what it
+  does, how to set it up and what its levels give. A change to a skill's work goes on its page.
+- **Generated tables** in hand-written pages: `<!-- generated:who-can <skill id> -->` (every Pokémon
+  in Cobblemon, `wiki_cobblemon_version` in `gradle.properties`, that has the skill, at its level)
+  and `<!-- generated:skill-table -->` (each work skill, what it does and its types). The
+  `Work-Skills-by-Pokemon` page is generated whole. Levels are worked out from the suitability
+  files as in game, so don't write them by hand: change the files.
 - **`./gradlew :common:generateWiki`** builds the whole wiki into `build/wiki/` to look at. It fails
   on a link to a page or heading that isn't there, or an unknown marker. The generator is
   `common/src/test/java/dev/dayswork/wiki/`.

@@ -1,9 +1,9 @@
 # Work Animations
 
-While a Pokémon works, it plays a placeholder Cobblemon move as its work animation: Ember to light
-a furnace or brewing stand, Razor Leaf to harvest (Night Shade for nether wart and nether vines), Leech Seed to plant, Water Gun to water, Scratch to chop and
-Pound to mine. Each
-animation has a **stance**, which sets where the worker stands. A contact move like Scratch is played right up
+While a Pokémon works, it plays a Cobblemon move as its work animation: Ember to light a furnace or
+brewing stand, Razor Leaf to harvest (Night Shade for nether wart and vines), Leech Seed to plant,
+Water Gun to water, Scratch to chop, Pound to mine and Bulldoze to raise a boulder. Each animation
+has a **stance**, which sets where the worker stands. A contact move like Scratch is played right up
 against the block; ranged moves are played from a little way back. Bigger Pokémon stand further
 back, measured from the edge of their hitbox. Except at a furnace or chest, or chopping a tree, a
 worker also stands where it can see the spot its move aims at (or the top of the block), so the
@@ -15,7 +15,7 @@ the job: `dayswork-harvest-crops`, `dayswork-chop-tree`, `dayswork-fuel-furnace`
 resource pack can animate a species from its poser JSON with a pose condition such as
 `"condition": "q.has_aspect('dayswork-chop-tree')"`.
 
-**Per-species changes (the worker roster).** A datapack can give a species its own version of any
+**Per-species animations.** A datapack can give a species its own version of any
 work animation. Use files at `data/<namespace>/dayswork/work_animations/<name>.json`:
 
 ```json
@@ -30,7 +30,8 @@ work animation. Use files at `data/<namespace>/dayswork/work_animations/<name>.j
 
 - **`species`**: one species, or a list of them. A species without a namespace is Cobblemon's.
 - **`animations`**: the changes for each animation, by id. The ids are `ignite_furnace` (brewing
-  stands too), `harvest`, `nether_harvest` (nether wart and vines), `plant`, `water`, `chop` and `mine`. Anything you leave out keeps its default.
+  stands too), `harvest`, `nether_harvest` (nether wart and vines), `plant`, `water`, `chop`, `mine`
+  and `summon_boulder`. Anything you leave out keeps its default.
   - **`move`**: the action effect to play. Give a Cobblemon move name (`furycutter`) or a full id
     (`myaddon:chop`).
   - **`impact_ticks`**: how many ticks in the effect lands on the block. The work (the harvest, the

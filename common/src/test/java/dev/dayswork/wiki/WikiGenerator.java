@@ -1,9 +1,9 @@
 package dev.dayswork.wiki;
 
-import com.google.common.base.Splitter;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.dayswork.client.gui.WorkSkills;
 import dev.dayswork.suitability.Suitability;
 import dev.dayswork.suitability.SuitabilityData;
 import dev.dayswork.wiki.CobblemonSpecies.Entry;
@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -31,8 +32,9 @@ import java.util.stream.Stream;
 
 /**
  * Builds the wiki: the hand-written pages in {@code wiki/}, with their {@code <!-- generated:... -->}
- * markers filled in, and a page per work skill listing every Pokémon that can do it, at its level,
- * from the shipped suitability files and Cobblemon's species data. Levels come from
+ * markers filled in (each work skill's page lists every Pokémon that can do it, at its level), and a
+ * page of every Pokémon's work skills, from the shipped suitability files and Cobblemon's species
+ * data. Levels come from
  * {@link SuitabilityData}, as in game. Run by {@code ./gradlew :common:generateWiki}; CI publishes
  * the result to the GitHub wiki. It lives with the tests so it isn't in the mod jar.
  */
@@ -60,10 +62,22 @@ public final class WikiGenerator {
 
     static final String BY_POKEMON_PAGE = "Work-Skills-by-Pokemon";
 
+    /**
+     * The work skills the wiki lists: the ones the game shows, those with work to do (see
+     * {@link WorkSkills#icon}). A skill with nothing to do yet is never seen in game, so the wiki
+     * leaves it out too.
+     */
+    static final List<Suitability> SHOWN = Arrays.stream(Suitability.values())
+            .filter(skill -> WorkSkills.icon(skill) != null)
+            .toList();
+
     private static final Pattern LINK = Pattern.compile("\\]\\(([^)\\s]+)\\)");
     private static final Pattern HEADING = Pattern.compile("^#+ (.+)$", Pattern.MULTILINE);
     private static final Pattern NOT_IN_ANCHOR = Pattern.compile("[^\\w\\- ]", Pattern.UNICODE_CHARACTER_CLASS);
-    private static final Pattern MARKER = Pattern.compile("<!-- generated:([a-z-]+) -->");
+    private static final Pattern MARKER = Pattern.compile("<!-- generated:([a-z-]+)(?: ([a-z_]+))? -->");
+    /** The page Mining and Unearthing share, as one works the boulders the other raises. */
+    static final String BOULDERS_PAGE = "Mining-and-Unearthing";
+
     private static final String TYPES_KEY = "types";
     private static final String SPECIES_KEY = "species";
     private static final String NONE = "none";
@@ -202,11 +216,11 @@ public final class WikiGenerator {
         StringBuilder result = new StringBuilder();
         while (matcher.find()) {
             String table = switch (matcher.group(1)) {
-                case "type-table" -> typeTable();
                 case "skill-table" -> skillTable();
+                case "who-can" -> whoCan(shownSkill(matcher.group(2), pageName), levels());
                 default ->
                     throw new IllegalArgumentException("Unknown marker " + matcher.group() + " in " + pageName
-                            + "; expected type-table or skill-table");
+                            + "; expected skill-table or who-can <skill id>");
             };
             matcher.appendReplacement(result, Matcher.quoteReplacement(table.stripTrailing()));
         }
@@ -214,24 +228,31 @@ public final class WikiGenerator {
         return result.toString();
     }
 
-    /** Page name to contents, for each work skill and the table of every Pokémon. */
+    /** Page name to contents of the pages that are generated whole: the table of every Pokémon. */
     Map<String, String> generatedPages() {
         Map<String, String> pages = new LinkedHashMap<>();
-        Map<Entry, Map<Suitability, Integer>> levels = levels();
-        for (Suitability job : Suitability.values()) {
-            pages.put(skillPage(job), skillPageText(job, levels));
-        }
-        pages.put(BY_POKEMON_PAGE, byPokemonText(levels));
+        pages.put(BY_POKEMON_PAGE, byPokemonText(levels()));
         return pages;
     }
 
-    /** The wiki page listing who can do a job: {@code Lumbering-Workers}. */
-    static String skillPage(Suitability job) {
-        StringBuilder name = new StringBuilder();
-        for (String word : Splitter.on('_').split(job.getId())) {
-            name.append(capitalize(word)).append('-');
+    /** The skill a {@code who-can} marker names; an unknown or unshown one is an error. */
+    private static Suitability shownSkill(String id, String pageName) {
+        Suitability job = id == null ? null : Suitability.fromId(id);
+        if (job == null || !SHOWN.contains(job)) {
+            throw new IllegalArgumentException(
+                    "<!-- generated:who-can " + id + " --> in " + pageName + " names no work skill the game shows");
         }
-        return name + "Workers";
+        return job;
+    }
+
+    /**
+     * A skill's page: {@code Lumbering}. Each skill has a hand-written page named for it, holding its
+     * {@code who-can} marker, but Mining and Unearthing share one.
+     */
+    String skillPage(Suitability job) {
+        return job == Suitability.MINING || job == Suitability.UNEARTHING
+                ? BOULDERS_PAGE
+                : skillName(job).replace(' ', '-');
     }
 
     /**
@@ -253,15 +274,18 @@ public final class WikiGenerator {
         return levels;
     }
 
-    private String skillPageText(Suitability job, Map<Entry, Map<Suitability, Integer>> levels) {
-        StringBuilder page = new StringBuilder(header());
-        page.append("# Who can do ")
+    /** Every Pokémon that can do a skill, at its level, for {@code <!-- generated:who-can <id> -->}. */
+    private String whoCan(Suitability job, Map<Entry, Map<Suitability, Integer>> levels) {
+        StringBuilder page = new StringBuilder(2048);
+        page.append("## Who can do ")
                 .append(skillName(job))
-                .append("\n\n**From types:** ")
-                .append(typeNames(typesGiving(job)))
-                .append(". **Species with an entry of their own:** ")
-                .append(speciesEntries(job).size())
-                .append(". Levels are explained on [Suitabilities](Suitabilities#work-levels).\n\n");
+                .append("\n\n")
+                .append(typeNames(typesGiving(job)).replace(", ", " and "))
+                .append(" types");
+        if (!speciesEntries(job).isEmpty()) {
+            page.append(", and the species and forms marked \"species\" or \"form\"");
+        }
+        page.append(". Its level comes from its base stats (see [Work Skills](Work-Skills#work-levels)).\n\n");
         List<Map.Entry<Entry, Map<Suitability, Integer>>> rows = levels.entrySet().stream()
                 .filter(e -> e.getValue().containsKey(job))
                 .toList();
@@ -303,11 +327,12 @@ public final class WikiGenerator {
                 .append(cobblemonVersion)
                 .append(", with the work skills it has and its level at each. Regional and other forms are listed"
                         + " when their skills differ. Levels are explained on"
-                        + " [Suitabilities](Suitabilities#work-levels).\n\n"
+                        + " [Work Skills](Work-Skills#work-levels).\n\n"
                         + "| # | Pokémon | Types | Base stats | Work skills |\n|---|---|---|---|---|\n");
         levels.forEach((entry, own) -> {
             List<String> skills = new ArrayList<>();
             own.entrySet().stream()
+                    .filter(e -> SHOWN.contains(e.getKey()))
                     .sorted(Map.Entry.comparingByKey(Comparator.comparing(this::skillName)))
                     .forEach(e -> skills.add(link(e.getKey()) + " " + e.getValue()));
             page.append(row(
@@ -320,31 +345,15 @@ public final class WikiGenerator {
         return page.toString();
     }
 
-    /** Type and the work skills it gives, for {@code <!-- generated:type-table -->}. */
-    String typeTable() {
-        StringBuilder table = new StringBuilder(64 * TYPES.size()).append("| Type | Work skills |\n|---|---|\n");
-        for (String type : TYPES) {
-            List<String> skills = new ArrayList<>();
-            for (Suitability job : Suitability.values()) {
-                if (typesGiving(job).contains(type)) {
-                    skills.add(link(job));
-                }
-            }
-            table.append(row(capitalize(type), skills.isEmpty() ? NONE : String.join(", ", skills)));
-        }
-        return table.toString();
-    }
-
-    /** Work skill, the types giving it and who can do it, for {@code <!-- generated:skill-table -->}. */
+    /**
+     * Each work skill (linking to its page), what it does and the types giving it, for
+     * {@code <!-- generated:skill-table -->}.
+     */
     String skillTable() {
-        StringBuilder table = new StringBuilder(96 * Suitability.values().length)
-                .append("| Work skill | From types | Species entries | Who |\n|---|---|---|---|\n");
-        for (Suitability job : Suitability.values()) {
-            table.append(row(
-                    skillName(job),
-                    typeNames(typesGiving(job)),
-                    speciesEntries(job).size(),
-                    "[Every Pokémon](" + skillPage(job) + ")"));
+        StringBuilder table = new StringBuilder(96 * SHOWN.size())
+                .append("| Work skill | What it does | From types |\n|---|---|---|\n");
+        for (Suitability job : SHOWN) {
+            table.append(row(link(job), description(job), typeNames(typesGiving(job))));
         }
         return table.toString();
     }
@@ -416,6 +425,11 @@ public final class WikiGenerator {
             }
         }
         return entries;
+    }
+
+    /** What a skill does, as its tooltip in game says it ("Chops trees and replants saplings"). */
+    private String description(Suitability job) {
+        return lang.getOrDefault("dayswork.work_skill." + job.getId() + ".description", "");
     }
 
     private String skillName(Suitability job) {

@@ -97,8 +97,7 @@ public class WorkerStateManager {
     /**
      * Turn a Pokemon's work on or off where it is now (its party switch, or its pasture one) and
      * save it. Turning it off drops its current job (with any progress); JobManager then frees the
-     * job for other workers on its next registration pass. Used by both
-     * {@code /dayswork worker enable|disable} and the interact wheel toggle.
+     * job for other workers on its next registration pass. Used by the interact wheel toggle.
      */
     public static void setEnabled(Pokemon pokemon, boolean enabled) {
         WorkerState state = getOrCreate(pokemon);

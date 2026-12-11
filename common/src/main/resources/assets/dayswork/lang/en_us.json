@@ -29,7 +29,7 @@
   "dayswork.work_skill.planting.description": "Plants farmland with seeds brought to it",
   "dayswork.work_skill.gathering.description": "Harvests ripe crops and berries",
   "dayswork.work_skill.lumbering.description": "Chops trees and replants saplings",
-  "dayswork.work_skill.mining.description": "Mines boulders, amethyst, tumblestone and type gems",
+  "dayswork.work_skill.mining.description": "Mines boulders, ore in view, amethyst, tumblestone and type gems",
   "dayswork.work_skill.unearthing.description": "Raises boulders out of open ground for miners",
   "dayswork.work_skill.transporting.description": "Picks up drops, delivers them, restocks troughs",
   "dayswork.work_skill.nether.description": "Farms nether wart, cuts nether vines; chops nether trees with Lumbering",

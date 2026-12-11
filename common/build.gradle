@@ -41,7 +41,8 @@ test {
 }
 
 // The wiki (see "Wiki" in .github/CONTRIBUTING.md): the hand-written pages in wiki/ with their generated tables filled
-// in, plus a page per work skill listing every Pokémon that can do it, written to build/wiki. The
+// in (each work skill's page lists every Pokémon that can do it), plus a page of every Pokémon's
+// work skills, written to build/wiki. The
 // generator lives in the test sources so it isn't in the mod jar; it reads Cobblemon's species data
 // straight from its jar (wiki_cobblemon_version), so it needs no game.
 def wikiCobblemon = configurations.detachedConfiguration(

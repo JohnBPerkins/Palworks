@@ -4,7 +4,7 @@ import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import dev.dayswork.inventory.WorkerInventoryManager;
 import dev.dayswork.net.packets.WorkerStatusPacket;
-import dev.dayswork.suitability.SuitabilityDetector;
+import dev.dayswork.worker.WorkerEligibility;
 import dev.dayswork.worker.WorkerStateManager;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,7 +35,7 @@ public abstract class PokemonEntityInteractMixin {
         }
         // A Pokemon with no work it can do gets no work options (the client shows them only if this
         // arrives).
-        if (SuitabilityDetector.getSuitabilities(pokemon).isEmpty()) {
+        if (!WorkerEligibility.canWork(pokemon)) {
             return;
         }
         boolean enabled = WorkerStateManager.isEnabled(pokemon);

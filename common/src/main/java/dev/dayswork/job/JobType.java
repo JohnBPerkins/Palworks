@@ -113,4 +113,18 @@ public enum JobType {
     public String getId() {
         return name().toLowerCase(Locale.ROOT);
     }
+
+    /**
+     * Whether Day's Work has any work for this skill yet: some job needs it. A skill without
+     * (Cooling, Handiwork...) is given by the datapacks for the work to come, but until then it
+     * makes no Pokémon a worker, and the game doesn't show it.
+     */
+    public static boolean hasWork(Suitability skill) {
+        for (JobType type : values()) {
+            if (type.requiredSuitability == skill) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

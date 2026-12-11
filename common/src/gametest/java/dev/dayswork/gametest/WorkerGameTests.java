@@ -36,6 +36,7 @@ import dev.dayswork.suitability.Suitability;
 import dev.dayswork.suitability.SuitabilityData;
 import dev.dayswork.suitability.SuitabilityDetector;
 import dev.dayswork.suitability.SuitabilityOverrides;
+import dev.dayswork.worker.WorkLevelSync;
 import dev.dayswork.worker.WorkerEligibility;
 import dev.dayswork.worker.WorkerState;
 import dev.dayswork.worker.WorkerStateManager;
@@ -1315,6 +1316,25 @@ public class WorkerGameTests {
         });
     }
 
+    @GameTest(template = Templates.EMPTY, timeoutTicks = 200)
+    public void aPokemonWhoseOnlySkillsHaveNoWorkYetIsntAWorker(GameTestHelper helper) {
+        Workers.isolate(helper);
+        // Electric: Generating Electricity, which nothing uses yet
+        PokemonEntity pikachu = Workers.sendOutPastured(helper, "pikachu level=20", new BlockPos(2, 1, 2));
+        helper.runAfterDelay(40, () -> {
+            Pokemon pokemon = pikachu.getPokemon();
+            helper.assertTrue(
+                    SuitabilityDetector.getSuitabilities(pokemon).contains(Suitability.GENERATING_ELECTRICITY),
+                    "it has a skill");
+            helper.assertFalse(WorkerEligibility.canWork(pokemon), "but no work it can do");
+            helper.assertFalse(WorkerStateManager.hasWorkerState(pokemon), "never made a worker");
+            helper.assertFalse(Hunger.pausesCobblemonDrain(pokemon), "Cobblemon drains its fullness as usual");
+            helper.assertFalse(Sleep.appliesTo(pokemon, null), "it sleeps as Cobblemon has it");
+            helper.assertTrue(WorkLevelSync.levelsOf(pokemon).isEmpty(), "the PC shows no skills or mood for it");
+            helper.succeed();
+        });
+    }
+
     @AfterBatch(batch = "lost_last_skill")
     public void afterLostLastSkill(ServerLevel level) throws IOException {
         SuitabilityOverrides.resetAll();
@@ -1356,20 +1376,18 @@ public class WorkerGameTests {
         // The developer tools are only in development runs (this is one: they're all here)
         CommandNode<CommandSourceStack> released = DaysWorkCommands.build(false).build();
         CommandNode<CommandSourceStack> dev = DaysWorkCommands.build(true).build();
-        for (String admin : List.of(WORKER, "suitability", "config")) {
+        for (String admin : List.of("suitability", "config")) {
             helper.assertTrue(released.getChild(admin) != null, "released: /dayswork " + admin);
         }
-        for (String tool : List.of("debug", "inspect", "testarea", "sleep", "jobs")) {
+        // Work is switched on and off from the interact wheel only, so worker is all developer tools
+        for (String tool : List.of(WORKER, "debug", "inspect", "testarea", "sleep", "jobs")) {
             helper.assertTrue(released.getChild(tool) == null, "not released: /dayswork " + tool);
             helper.assertTrue(dev.getChild(tool) != null, "in development: /dayswork " + tool);
         }
-        for (String admin : List.of("enable", "disable")) {
-            helper.assertTrue(released.getChild(WORKER).getChild(admin) != null, "released: worker " + admin);
-        }
         for (String tool : List.of("inventory", "openinv", "clearinv", "clear")) {
-            helper.assertTrue(released.getChild(WORKER).getChild(tool) == null, "not released: worker " + tool);
             helper.assertTrue(dev.getChild(WORKER).getChild(tool) != null, "in development: worker " + tool);
         }
+        helper.assertTrue(dev.getChild(WORKER).getChild("enable") == null, "no worker enable, even in development");
         helper.succeed();
     }
 
@@ -1507,7 +1525,7 @@ public class WorkerGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
                         state.getCurrentReservation() != null && worker.getZ() > startZ + 3, "on its way to the wheat"))
-                // As /dayswork worker disable does
+                // As the interact wheel does
                 .thenExecute(() -> WorkerStateManager.setEnabled(worker.getPokemon(), false))
                 // Asked straight away, of where it's walking to: left a while it wanders about, as
                 // any Pokémon out of work does, and the wheat's way is as likely as any other
