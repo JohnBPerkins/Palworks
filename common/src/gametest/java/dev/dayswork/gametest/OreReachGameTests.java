@@ -22,7 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>The cast, by Cobblemon's hitboxes (height x width): Diglett 0.56 x 0.40, Machop 1.12 x 0.56,
  * Orthworm 0.50 x 1.30, Machamp 2.16 x 1.20, Hippowdon 1.90 x 2.20, Steelix 3.20 x 2.00, Copperajah
- * 4.20 x 3.50. All mine coal, whatever their level.
+ * 4.20 x 3.50; and two nearly a block wide, Graveler 0.99 and Throh 0.975. All mine coal, whatever
+ * their level.
  */
 public class OreReachGameTests {
     private static final String DIGLETT = "diglett level=20";
@@ -32,6 +33,8 @@ public class OreReachGameTests {
     private static final String HIPPOWDON = "hippowdon level=40";
     private static final String STEELIX = "steelix level=40";
     private static final String COPPERAJAH = "copperajah level=40";
+    private static final String GRAVELER = "graveler level=40";
+    private static final String THROH = "throh level=40";
 
     // Batches: each scenario's sizes run side by side
     private static final String FLOOR = "ore_reach_floor";
@@ -439,6 +442,19 @@ public class OreReachGameTests {
     public void diglettDigsOreOutOfANarrowHole(GameTestHelper helper) {
         BlockPos coal = holeScene(helper);
         succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, DIGLETT, new BlockPos(1, 3, 1)), coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = HOLE, timeoutTicks = 900)
+    public void gravelerDigsOreOutOfAHoleJustWideEnough(GameTestHelper helper) {
+        // Graveler is 0.99 wide: it has to line up with the hole to a hundredth of a block to drop in
+        BlockPos coal = holeScene(helper);
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, GRAVELER, new BlockPos(1, 3, 1)), coal);
+    }
+
+    @GameTest(template = Templates.EMPTY, batch = HOLE, timeoutTicks = 900)
+    public void throhDigsOreOutOfAHoleJustWideEnough(GameTestHelper helper) {
+        BlockPos coal = holeScene(helper); // Throh is 0.975 wide
+        succeedWhenMinedFromAgainst(helper, Workers.sendOut(helper, THROH, new BlockPos(1, 3, 1)), coal);
     }
 
     @GameTest(template = Templates.EMPTY, batch = HOLE, timeoutTicks = 1200)
