@@ -41,7 +41,7 @@ for its species.
 | Lumbering | Chop trees and replant saplings | Working |
 | Transporting | Pick up drops, deliver them to chests and troughs, restock troughs | Working |
 | Nether Work | Plant and harvest nether wart, cut weeping and twisting vines; chop crimson and warped trees (with Lumbering) | Working |
-| Mining | Mine boulders, amethyst, tumblestone and type gems | Working |
+| Mining | Mine boulders, ore open to the air, amethyst, tumblestone and type gems | Working |
 | Unearthing | Raise boulders for miners | Working |
 | Handiwork | Crafting | Not yet |
 | Medicine Production | Brewing potions and medicine | Not yet |
@@ -98,8 +98,8 @@ What a level changes, so far:
   jungle trees level 4. A tree too big for every lumberjack you have is left standing.
 - **Mining:** every pickaxe gets a crystal's full loot (4 amethyst shards, where a hand gets 2), so
   levels 1 and 2 mine crystals the same. Fortune gives more amethyst and tumblestone, and type gem
-  clusters a gem more a third, two thirds or all of the time. In a boulder, a level 1 miner's wooden
-  pickaxe gets nothing from most ores, so it leaves them for a better miner.
+  clusters a gem more a third, two thirds or all of the time. In a boulder or a cave wall, a level 1 miner's
+  wooden pickaxe gets nothing from most ores, so it leaves them for a better miner.
 - **Unearthing:** a higher level raises bigger boulders, with more ore in those that have it, and unlocks rarer
   ores: gold, lapis and redstone at level 3, diamond and emerald at 4, ancient debris at 5 (see
   [Boulders](Boulders#ores-by-level)).

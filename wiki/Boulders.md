@@ -1,6 +1,6 @@
 # Boulders
 
-[Mining](Jobs#mine-boulders) workers don't dig into your world. They break up boulders, which
+[Mining](Jobs#mine-boulders) workers don't dig into your world: besides [ore they can see](Jobs#mine-ore), they break up boulders, which
 [Unearthing](Jobs#raise-boulders) workers (Rock types, and Groudon) raise out of open ground. A
 boulder is ordinary blocks, stone and sometimes ore, so it drops what those blocks drop, and you can
 mine it yourself too.

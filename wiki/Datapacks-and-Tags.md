@@ -95,6 +95,19 @@ the brewing stand. A modded block needs a brewing stand block entity to work (on
 says Kindling in its tooltip). Add to it as to the furnaces tag, in
 `data/dayswork/tags/block/brewing_stands.json`.
 
+## `#dayswork:ores`
+
+The ores [Mining](Jobs#mine-ore) workers mine where they're open to the air: by default vanilla's,
+and everything in the common `#c:ores` tag, so most modded ores are already in. Add to it as to the
+furnaces tag, in `data/dayswork/tags/block/ores.json`. To keep miners off an ore, take it out with a
+datapack that replaces the tag.
+
+## `#dayswork:nether_ores`
+
+The ores of `#dayswork:ores` that take [Nether Work](Jobs#nether-wart) as well as Mining: by default
+nether gold ore, nether quartz ore, ancient debris and everything in `#c:ores_in_ground/netherrack`.
+In `data/dayswork/tags/block/nether_ores.json`.
+
 ## Boulders
 
 What the boulders [Unearthing](Jobs#raise-boulders) workers raise are made of comes from one

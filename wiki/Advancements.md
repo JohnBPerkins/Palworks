@@ -23,6 +23,7 @@ Nearly all of them come round again.
 | Special Delivery | Have a worker deliver what it carries | task |
 | Room Service | Have a worker restock a trough | task |
 | Rock Collector | Have a worker mine a crystal | task |
+| Struck a Vein | Have a worker mine ore it found out in the world | task |
 | Ground Breaking | Have a worker raise a boulder | task |
 
 ## Mining

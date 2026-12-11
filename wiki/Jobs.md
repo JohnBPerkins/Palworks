@@ -19,6 +19,7 @@ A **job** is a piece of work a [worker](Workers) can do. Workers find jobs on th
 | [Mine crystals](#mine-crystals) | Mining | Working |
 | [Raise boulders](#raise-boulders) | Unearthing | Working |
 | [Mine boulders](#mine-boulders) | Mining | Working |
+| [Mine ore](#mine-ore) | Mining; Nether Work too for Nether ores | Working |
 
 Crafting (Handiwork), and work for Medicine Production, Healing, Generating Electricity, Cooling
 and Farming are planned; nothing uses them yet.
@@ -261,8 +262,8 @@ your party ground near you.
 
 Miners break boulders down a block at a time, from the top. A small miner climbs the boulder's
 sides, which always step up a block at a time; a big one reaches higher, up to its own height and
-two blocks more, so a Rhyperior mines a tall boulder's top from the ground. Natural stone and ore in the world are
-never mined: only boulders, and [crystals](#mine-crystals). Each block drops what it would for a
+two blocks more, so a Rhyperior mines a tall boulder's top from the ground. Natural stone in the world is
+never mined, and ore only where it's open to the air ([Mine ore](#mine-ore)). Each block drops what it would for a
 player with the pickaxe the miner's [work level](Suitabilities#work-levels) stands for: stone gives
 cobblestone, and ore gives more with Fortune from level 3. Packed and blue ice are mined as with
 Silk Touch, so they drop themselves.
@@ -270,6 +271,24 @@ Silk Touch, so they drop themselves.
 A level 1 miner mines with a wooden pickaxe, which gets nothing from iron, copper, lapis, gold,
 redstone, diamond or emerald ore. It leaves those for a miner of level 2 or more, so with only
 level 1 miners some of a boulder stays standing.
+
+A Transporting worker then picks up the drops.
+
+## Mine ore
+
+**Who:** Mining (Ground and Fighting types); Nether ores take Nether Work as well, as Nether trees do
+**Blocks:** ore with at least one side open to the air, in a cave as on a cliff (the
+[`#dayswork:ores`](Datapacks-and-Tags#daysworkores) tag)
+
+Miners take ore they can see: an ore block with a side open to the air, within their usual
+[work range](Configuration). Only the ore block is broken, never the stone round it, and ore still
+buried in the ground is left until something opens it up. It drops what it would for a player with
+the pickaxe the miner's [work level](Suitabilities#work-levels) stands for, with Fortune from level 3,
+and a level 1 miner's wooden pickaxe leaves iron, gold, diamond and the like for a better miner.
+
+A boulder's ore is never mined this way, even where it's open to the air: boulders are mined from
+the top down. Ore blocks you've placed yourself, in a build, are mined too where they're open to the
+air, as the mod can't tell them from the world's.
 
 A Transporting worker then picks up the drops.
 
@@ -281,7 +300,7 @@ is. From most to least important:
 1. Deliver items, bring seeds to a planter, pick up seeds brought to it
 2. Pick up drops, restock troughs
 3. Harvest crops
-4. Light furnaces and brewing stands, mine crystals, mine boulders
+4. Light furnaces and brewing stands, mine crystals, mine boulders, mine ore
 5. Fetch seeds from a chest
 6. Plant crops
 7. Chop trees
