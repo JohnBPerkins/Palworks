@@ -1,6 +1,7 @@
 package dev.dayswork.ore;
 
 import dev.dayswork.boulder.Boulders;
+import dev.dayswork.crystal.MiningTool;
 import dev.dayswork.job.JobBlockTags;
 import dev.dayswork.suitability.Suitability;
 import java.util.EnumSet;
@@ -25,9 +26,13 @@ public final class WildOre {
         return state.is(JobBlockTags.ORES);
     }
 
-    /** Whether the ore at {@code pos} is wild ore to mine now: an ore, open to the air, no boulder's. */
+    /**
+     * Whether the ore at {@code pos} is wild ore to mine now: an ore that can be broken, open to the
+     * air, no boulder's.
+     */
     public static boolean isMinable(Level level, BlockPos pos, BlockState state) {
         return isOre(state)
+                && MiningTool.isBreakable(level, pos, state)
                 && isExposed(level, pos)
                 && !(level instanceof ServerLevel serverLevel
                         && Boulders.get(serverLevel).boulderAt(pos) != null);

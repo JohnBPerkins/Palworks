@@ -37,7 +37,9 @@ final class MineOreHandler implements JobHandler {
         int miningLevel = SuitabilityDetector.getSuitabilityLevel(ctx.pokemon(), Suitability.MINING);
         ItemStack tool = MiningTool.forLevel(level.registryAccess(), miningLevel);
         // What it drops is the worker's, for transporters to pick up (see TrackedDrops)
-        TrackedDrops.breaking(ctx.pokemon().getUuid(), pos, () -> MiningTool.breakWith(level, pos, ctx.entity(), tool));
-        ctx.didWork(1, mined, 1);
+        if (TrackedDrops.breaking(
+                ctx.pokemon().getUuid(), pos, () -> MiningTool.breakWith(level, pos, ctx.entity(), tool))) {
+            ctx.didWork(1, mined, 1);
+        }
     }
 }
